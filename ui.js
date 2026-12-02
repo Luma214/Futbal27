@@ -79,19 +79,48 @@ UI.toast = function (msg, type) {
 };
 UI.modal = function (html, opt) {
   opt = opt || {};
-  const el = U.h('<div class="modal ' + (opt.cls || '') + '"><div class="modal-bg" data-act="' + (opt.locked ? 'noop' : 'mclose') + '"></div><div class="modal-box">' + (opt.locked ? '' : '<button class="mx" data-act="mclose">✕</button>') + '<div class="modal-in">' + html + '</div></div></div>');
+  const el = U.h('<div class="modal ' + (opt.cls || '') + '"><div class="modal-bg" data-act="' + (opt.locked ? 'noop' : 'mclose') + '"></div><div class="modal-box">' +
+    (opt.locked ? '' : '<div class="mhead"><span class="mgrab"></span><button class="mx" data-act="mclose" aria-label="Zavrieť">✕</button></div>') +
+    '<div class="modal-in">' + html + '</div></div></div>');
   U.$('#modals').appendChild(el);
   UI.modalStack.push(el);
+  UI.pushNav('m');
   requestAnimationFrame(() => el.classList.add('in'));
   return el;
 };
-UI.closeModal = function () {
+UI._removeTop = function () {
   const el = UI.modalStack.pop();
   if (!el) return;
   el.classList.remove('in');
   setTimeout(() => el.remove(), 200);
 };
-UI.closeAll = function () { while (UI.modalStack.length) UI.closeModal(); };
+UI.closeModal = function () {
+  if (!UI.modalStack.length) return;
+  UI.popNav(1);
+  UI._removeTop();
+};
+UI.closeAll = function () {
+  const n = UI.modalStack.length;
+  if (!n) return;
+  UI.popNav(n);
+  while (UI.modalStack.length) UI._removeTop();
+};
+/* krok späť – prepojenie s gestom/tlačidlom Späť v prehliadači */
+UI.navDepth = 0; UI._skipPop = 0;
+UI._pendingPush = 0;
+UI.pushNav = function (kind) { if (UI._skipPop > 0) { UI._pendingPush++; return; } try { history.pushState({ f27: kind, d: ++UI.navDepth }, ''); } catch (e) { /* nič */ } };
+UI.popNav = function (n) {
+  const back = Math.min(n, UI.navDepth);
+  if (back > 0) { UI._skipPop++; UI.navDepth -= back; try { history.go(-back); } catch (e) { UI._skipPop--; } }
+};
+window.addEventListener('popstate', () => {
+  if (UI._skipPop > 0) { UI._skipPop--; if (!UI._skipPop) { const n = UI._pendingPush; UI._pendingPush = 0; for (let i = 0; i < n; i++) UI.pushNav('s'); } return; }
+  UI.navDepth = Math.max(0, UI.navDepth - 1);
+  if (U.$('.pack-ov')) { UI.pushNav('o'); return; }
+  if (UI.modalStack.length) { UI._removeTop(); return; }
+  if (S.st && S.st.match && !S.st.match.applied) { UI.pushNav('x'); return; }
+  UI.back(true);
+});
 UI.confirm = function (title, text, okLabel, onOk) {
   UI._confirmCb = onOk;
   UI.modal('<h3>' + title + '</h3><p class="muted">' + text + '</p><div class="row gap"><button class="btn ghost" data-act="mclose">Zrušiť</button><button class="btn" data-act="confirmOk">' + (okLabel || 'OK') + '</button></div>', { cls: 'sm' });
@@ -117,19 +146,21 @@ UI.titles = { home: 'Domov', play: 'Hrať', squad: 'Tím', transfers: 'Prestupy'
 UI.tabOf = { home: 'home', obj: 'home', evo: 'home', gallery: 'home', levels: 'home', sbc: 'home', sbcd: 'home', play: 'play', sb: 'play', rivals: 'play', champs: 'play', draft: 'play', rush: 'play', friendly: 'play', squad: 'squad', squads: 'squad', transfers: 'transfers', market: 'transfers', tl: 'transfers', unassigned: 'transfers', storage: 'transfers', store: 'store', mypacks: 'store', club: 'club', players: 'club', settings: 'club', stats: 'club', cons: 'club' };
 UI.go = function (route, args, noPush) {
   if (S.st && S.st.match && !S.st.match.applied) { UI.showMatch(); return; }
-  if (!noPush && UI.route !== route) UI.history.push([UI.route, UI.args]);
+  if (!noPush && (UI.route !== route || JSON.stringify(UI.args) !== JSON.stringify(args || []))) { UI.history.push([UI.route, UI.args]); UI.pushNav('s'); }
   if (UI.history.length > 30) UI.history.shift();
   UI.route = route; UI.args = args || [];
   UI.render();
   U.$('#view').scrollTop = 0;
 };
-UI.back = function () {
+UI.back = function (fromPop) {
+  if (!fromPop && UI.history.length && UI.navDepth > 0) { UI.closeAll(); history.back(); return; }
+  if (UI.modalStack.length) UI.closeAll();
   const h = UI.history.pop();
   if (h) UI.go(h[0], h[1], true); else UI.go('home', [], true);
 };
 A.go = d => UI.go(d.r, d.a ? d.a.split('|') : []);
 A.back = () => UI.back();
-A.tab = d => { UI.history = []; UI.go(d.r, [], true); };
+A.tab = d => { UI.closeAll(); if (UI.navDepth > 0) UI.popNav(UI.navDepth); UI.history = []; UI.go(d.r, [], true); };
 
 UI.updateHeader = function () {
   if (!S.st) return;
@@ -246,7 +277,7 @@ UI.cardDetail = function (ref, ctx) {
     '<h4>Cena na trhu</h4><div class="price-box"><div class="row between"><div><span class="muted small">Aktuálne</span><div class="pv">' + UI.coin + U.fmt(mv) + '</div></div>' +
       '<div><span class="muted small">Najčastejšie</span><div class="pv">' + U.fmt(ph.common) + '</div></div><div><span class="muted small">Najnižšie</span><div class="pv lo">' + U.fmt(ph.min) + '</div></div><div><span class="muted small">Najvyššie</span><div class="pv hi">' + U.fmt(ph.max) + '</div></div></div>' +
       '<svg class="chart" viewBox="0 0 300 100" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><div class="muted small">Posledných 12 hodín · rýchly predaj: ' + U.fmt(qs) + '</div></div>' +
-    (actions ? '<div class="actions">' + actions + '</div>' : '');
+    (actions ? '<div class="actions">' + actions + '</div>' : '') + '<button class="btn ghost wide" data-act="mclose" style="margin-top:12px">Zavrieť</button>';
   UI.modal(html, { cls: 'full detail' });
 };
 A.itemClub = function (d) {
