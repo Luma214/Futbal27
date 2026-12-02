@@ -162,17 +162,11 @@ A.go = d => UI.go(d.r, d.a ? d.a.split('|') : []);
 A.back = () => UI.back();
 A.tab = d => { UI.closeAll(); if (UI.navDepth > 0) UI.popNav(UI.navDepth); UI.history = []; UI.go(d.r, [], true); };
 
-UI.fitTitle = function () {
-  const t = U.$('#hdr-title'); if (!t) return;
-  let fs = 21; t.style.fontSize = '';
-  while (t.scrollWidth > t.clientWidth + 1 && fs > 14) { fs -= 1; t.style.fontSize = fs + 'px'; }
-};
 UI.updateHeader = function () {
   if (!S.st) return;
-  U.$('#hdr-coins').textContent = U.fmtHdr(S.st.coins);
-  U.$('#hdr-fp').textContent = U.fmtHdr(S.st.fp);
+  U.$('#hdr-coins').textContent = U.fmt(S.st.coins);
+  U.$('#hdr-fp').textContent = U.fmt(S.st.fp);
   U.$('#hdr-lvl').textContent = S.st.lvl;
-  UI.fitTitle();
   const need = C.xpForLevel(S.st.lvl);
   U.$('#hdr-xp').style.width = U.clamp(S.st.xp / need * 100, 0, 100) + '%';
   const ob = Obj.claimable();
@@ -189,13 +183,11 @@ UI.render = function () {
   const isRoot = ['home', 'play', 'squad', 'transfers', 'store', 'club'].includes(UI.route);
   U.$('#hdr-back').style.visibility = isRoot ? 'hidden' : 'visible';
   U.$('#hdr-title').textContent = UI.titles[UI.route] || '';
-  U.$('#hdr-title').style.fontSize = '';
   let html;
   try { html = fn.apply(null, UI.args); } catch (e) { console.error(e); html = '<div class="pad"><p>Chyba obrazovky: ' + U.esc(e.message) + '</p></div>'; }
   const v = U.$('#view');
   v.innerHTML = '<div class="screen enter">' + html + '</div>';
   UI.updateHeader();
-  UI.fitTitle();
   if (UI.after) { const f = UI.after; UI.after = null; f(); }
 };
 UI.refresh = function () { const st = U.$('#view').scrollTop; UI.render(); U.$('#view').scrollTop = st; };
@@ -272,7 +264,6 @@ UI.cardDetail = function (ref, ctx) {
       '<tr><td>Liga</td><td>' + U.leagueBadge(c.league) + ' ' + U.esc(c.league) + '</td></tr>' +
       '<tr><td>Národnosť</td><td>' + U.flag(c.nat) + ' ' + U.esc(U.nationName(c.nat)) + '</td></tr>' +
       '<tr><td>Pozície</td><td>' + Cards.positions(c).map(C.posSk).join(', ') + '</td></tr>' +
-      '<tr><td>Roly</td><td>' + Roles.of(c).map(r => '<span class="role ' + (r.lvl === '++' ? 'pp' : r.lvl === '+' ? 'p' : '') + '">' + U.esc(r.n) + r.lvl + ' <i>' + C.posSk(r.pos) + '</i></span>').join(' ') + '</td></tr>' +
       '<tr><td>Vek</td><td>' + c.age + ' rokov</td></tr>' +
       '<tr><td>Silnejšia noha</td><td>' + (c.ft ? 'Ľavá' : 'Pravá') + '</td></tr>' +
       '<tr><td>Slabšia noha</td><td class="gold">' + '★'.repeat(c.wf) + '</td></tr>' +
@@ -309,7 +300,7 @@ A.itemStorage = function (d) {
 A.itemQS = function (d) {
   const c = S.card(d.u);
   UI.confirm('Rýchly predaj', 'Predať ' + U.esc(c.n) + ' za ' + U.fmt(Price.quickSell(c)) + ' mincí? Karta zmizne.', 'Predať', () => {
-    const v = S.quickSell(d.u); Snd.coin(); UI.toast('Predané za ' + U.fmt(v) + ' mincí.'); UI.closeAll(); S.notify(); UI.refresh();
+    const v = S.quickSell(d.u); UI.toast('Predané za ' + U.fmt(v) + ' mincí.'); UI.closeAll(); S.notify(); UI.refresh();
   });
 };
 A.itemUnlist = function (d) { Market.unlist(d.u); UI.closeAll(); S.notify(); UI.refresh(); };
@@ -363,7 +354,7 @@ UI.screens.store = function (tab) {
   let body = '';
   if (tab === 'promo' || tab === 'classic') {
     const ed = Promo.edOf(Promo.period());
-    body = (tab === 'promo' ? '<div class="note">Aktuálne promo: <b>' + C.EDITIONS[ed].n + '</b> · končí za ' + UI.cd(Promo.nextAt()) + '</div>' : '') +
+    body = (tab === 'promo' ? '<div class="note">Aktuálne promo: <b>' + C.EDITIONS[ed].n + '</b> · končí o ' + UI.cd(Promo.nextAt()) + '</div>' : '') +
       C.SHOP_PACKS[tab].map(k => {
         const P = C.PACKS[k];
         return '<div class="pack-row">' + UI.packArt(P.art, '', 'sm') + '<div class="pr-info"><h4>' + U.esc(P.n) + (P.tr ? '' : ' <span class="ut">⊘</span>') + '</h4><p class="muted small">' + U.esc(P.desc) + '</p><div class="row gap">' +
@@ -471,7 +462,6 @@ UI.openPack = async function (key, src) {
     if (chosen === 'cancel') return;
     resolveAct = null;
     res.cards = [chosen]; res.extras = [];
-    if (S.st.pickLock) delete S.st.pickLock[key];
   }
   /* príjem kariet hneď – nič sa nestratí, ani pri zatvorení */
   const uids = Packs.receive(res);
@@ -479,7 +469,7 @@ UI.openPack = async function (key, src) {
   ctl.phase = 'anim'; setHead('', true);
   if (!res.pick) {
     const color = best.legend ? 'icon' : best.special ? 'special' : best.r >= 86 ? 'walk' : best.tier;
-    stage.innerHTML = '<div class="po-ready">' + UI.packArt(P.art, '', 'big shake') + '</div>'; Snd.whoosh();
+    stage.innerHTML = '<div class="po-ready">' + UI.packArt(P.art, '', 'big shake') + '</div>';
     await wait(900);
     ov.classList.add('flash-' + color);
     stage.innerHTML = '<div class="rays rays-' + color + '"></div><div class="burst burst-' + color + '"></div>';
@@ -508,14 +498,14 @@ UI.walkout = async function (ov, c, wait) {
   ov.classList.add('walkout');
   const col = U.clubColors(c.club);
   stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-flag">' + U.flag(c.nat, 'wo-big-flag') + '<div class="wo-cap">' + U.esc(U.nationName(c.nat)) + '</div></div>';
-  U.vibrate(40); Snd.boom();
+  U.vibrate(40);
   await wait(1300);
-  stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-pos"><b>' + C.posSk(c.pos) + '</b><span>' + U.leagueBadge(c.league, 'big') + '</span><div class="wo-cap">' + U.esc(c.league) + '</div></div>'; Snd.boom();
+  stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-pos"><b>' + C.posSk(c.pos) + '</b><span>' + U.leagueBadge(c.league, 'big') + '</span><div class="wo-cap">' + U.esc(c.league) + '</div></div>';
   await wait(1200);
-  stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-club" style="--c1:' + col[0] + ';--c2:' + col[1] + '">' + U.clubBadge(c.club, 'crest-xl') + '<div class="wo-cap">' + U.esc(c.club) + '</div></div>'; Snd.boom();
+  stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-club" style="--c1:' + col[0] + ';--c2:' + col[1] + '">' + U.clubBadge(c.club, 'crest-xl') + '<div class="wo-cap">' + U.esc(c.club) + '</div></div>';
   await wait(1300);
   stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-card">' + UI.card(c, 'l') + '<div class="wo-name">' + U.esc(c.fn || c.n) + '</div></div>';
-  U.vibrate([30, 60, 30]); Snd.reveal();
+  U.vibrate([30, 60, 30]);
   await wait(1700);
 };
 UI.itemRow = function (u, extraBtns) {
@@ -565,7 +555,7 @@ UI.screens.club = function () {
     '<div class="tile big" data-act="go" data-r="players"><h4>Hráči</h4><span class="pill">' + n + ' predmetov</span><div class="tile-ico">' + U.ico('users') + '</div></div>' +
     '<div class="tile" data-act="go" data-r="cons"><h4>Spotrebné predmety</h4><span class="muted">' + ((S.st.cons.poschange || 0) + (S.st.cons.chemstyle || 0)) + ' ks</span><div class="tile-ico">' + U.ico('flask') + '</div></div>' +
     '<div class="tile" data-act="go" data-r="storage"><h4>Úložisko SBC</h4><span class="muted">' + S.st.storage.length + '/' + C.STORAGE_MAX + '</span><div class="tile-ico">' + U.ico('box') + '</div></div>' +
-    '<div class="tile" data-act="go" data-r="gallery"><h4>FUT Galéria</h4><span class="muted">' + (Gallery.readyCount() ? '<em class="hot-t">' + Gallery.readyCount() + ' sád na ohodnotenie</em>' : Object.keys(S.st.owned).length + ' kariet v zbierke') + '</span><div class="tile-ico">' + U.ico('gallery') + '</div></div>' +
+    '<div class="tile" data-act="go" data-r="gallery"><h4>FUT Galéria</h4><span class="muted">' + Object.keys(S.st.owned).length + ' kariet v zbierke</span><div class="tile-ico">' + U.ico('gallery') + '</div></div>' +
     '<div class="tile" data-act="go" data-r="stats"><h4>Štatistiky</h4><span class="muted">' + S.st.stats.matches + ' zápasov</span><div class="tile-ico">' + U.ico('stats') + '</div></div>' +
     '<div class="tile" data-act="go" data-r="settings"><h4>Nastavenia</h4><span class="muted">Save, záloha, meno</span><div class="tile-ico">' + U.ico('gear') + '</div></div>' +
     '</div></div>';
@@ -602,12 +592,10 @@ UI.screens.stats = function () {
 UI.screens.settings = function () {
   return '<div class="pad"><h4>Názov klubu</h4><div class="row gap"><input class="inp" id="set-name" value="' + U.esc(S.st.name) + '" maxlength="24"><button class="btn" data-act="setName">Uložiť</button></div>' +
     '<h4>Záloha savu</h4><p class="muted small">Skopíruj kód a ulož si ho (napr. do poznámok). Pri update hry sa save prevedie automaticky – kód je pre istotu, alebo na prenos do iného mobilu.</p>' +
-    '<p class="muted small">Posledná záloha: ' + (S.st.lastBackup ? (Date.now() - S.st.lastBackup < 864e5 ? 'dnes' : 'pred ' + Math.floor((Date.now() - S.st.lastBackup) / 864e5) + ' d') : 'ešte nikdy') + '</p><div class="row gap"><button class="btn" data-act="exportSave">Exportovať</button><button class="btn ghost" data-act="importSave">Importovať</button></div>' +
-    '<h4>Zvuky</h4><div class="row gap"><button class="btn ' + (S.st.settings.sound !== false ? '' : 'ghost') + '" data-act="setSound" data-v="1">Zapnuté</button><button class="btn ' + (S.st.settings.sound === false ? '' : 'ghost') + '" data-act="setSound" data-v="0">Vypnuté</button></div>' +
+    '<div class="row gap"><button class="btn" data-act="exportSave">Exportovať</button><button class="btn ghost" data-act="importSave">Importovať</button></div>' +
     '<h4>Nebezpečná zóna</h4><button class="btn danger" data-act="resetSave">Zmazať save a začať odznova</button>' +
     '<h4>O hre</h4><p class="muted small">Football 27 v' + C.VERSION + ' · save v' + S.st.v + ' · databáza FC 27 (' + DB.list.length + ' hráčov, stav ' + U.esc(DB.snapshot || '') + ').<br>Neoficiálna fanúšikovská hra. Mená hráčov, klubov a líg sú z verejnej databázy EA SPORTS FC 27, dizajn kariet, štíty a ikony sú vlastné. Vlajky: flagcdn.com.</p></div>';
 };
-A.setSound = function (d) { S.st.settings.sound = d.v === '1'; S.notify(); if (d.v === '1') Snd.coin(); UI.refresh(); };
 A.setName = function () { const v = U.$('#set-name').value.trim(); if (v) { S.st.name = v.slice(0, 24); S.notify(); UI.toast('Uložené.'); UI.refresh(); } };
 A.exportSave = function () {
   const code = S.exportCode();
