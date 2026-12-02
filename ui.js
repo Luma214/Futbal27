@@ -264,6 +264,7 @@ UI.cardDetail = function (ref, ctx) {
       '<tr><td>Liga</td><td>' + U.leagueBadge(c.league) + ' ' + U.esc(c.league) + '</td></tr>' +
       '<tr><td>Národnosť</td><td>' + U.flag(c.nat) + ' ' + U.esc(U.nationName(c.nat)) + '</td></tr>' +
       '<tr><td>Pozície</td><td>' + Cards.positions(c).map(C.posSk).join(', ') + '</td></tr>' +
+      '<tr><td>Roly</td><td>' + Roles.of(c).map(r => '<span class="role ' + (r.lvl === '++' ? 'pp' : r.lvl === '+' ? 'p' : '') + '">' + U.esc(r.n) + r.lvl + ' <i>' + C.posSk(r.pos) + '</i></span>').join(' ') + '</td></tr>' +
       '<tr><td>Vek</td><td>' + c.age + ' rokov</td></tr>' +
       '<tr><td>Silnejšia noha</td><td>' + (c.ft ? 'Ľavá' : 'Pravá') + '</td></tr>' +
       '<tr><td>Slabšia noha</td><td class="gold">' + '★'.repeat(c.wf) + '</td></tr>' +
@@ -300,7 +301,7 @@ A.itemStorage = function (d) {
 A.itemQS = function (d) {
   const c = S.card(d.u);
   UI.confirm('Rýchly predaj', 'Predať ' + U.esc(c.n) + ' za ' + U.fmt(Price.quickSell(c)) + ' mincí? Karta zmizne.', 'Predať', () => {
-    const v = S.quickSell(d.u); UI.toast('Predané za ' + U.fmt(v) + ' mincí.'); UI.closeAll(); S.notify(); UI.refresh();
+    const v = S.quickSell(d.u); Snd.coin(); UI.toast('Predané za ' + U.fmt(v) + ' mincí.'); UI.closeAll(); S.notify(); UI.refresh();
   });
 };
 A.itemUnlist = function (d) { Market.unlist(d.u); UI.closeAll(); S.notify(); UI.refresh(); };
@@ -469,7 +470,7 @@ UI.openPack = async function (key, src) {
   ctl.phase = 'anim'; setHead('', true);
   if (!res.pick) {
     const color = best.legend ? 'icon' : best.special ? 'special' : best.r >= 86 ? 'walk' : best.tier;
-    stage.innerHTML = '<div class="po-ready">' + UI.packArt(P.art, '', 'big shake') + '</div>';
+    stage.innerHTML = '<div class="po-ready">' + UI.packArt(P.art, '', 'big shake') + '</div>'; Snd.whoosh();
     await wait(900);
     ov.classList.add('flash-' + color);
     stage.innerHTML = '<div class="rays rays-' + color + '"></div><div class="burst burst-' + color + '"></div>';
@@ -498,14 +499,14 @@ UI.walkout = async function (ov, c, wait) {
   ov.classList.add('walkout');
   const col = U.clubColors(c.club);
   stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-flag">' + U.flag(c.nat, 'wo-big-flag') + '<div class="wo-cap">' + U.esc(U.nationName(c.nat)) + '</div></div>';
-  U.vibrate(40);
+  U.vibrate(40); Snd.boom();
   await wait(1300);
-  stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-pos"><b>' + C.posSk(c.pos) + '</b><span>' + U.leagueBadge(c.league, 'big') + '</span><div class="wo-cap">' + U.esc(c.league) + '</div></div>';
+  stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-pos"><b>' + C.posSk(c.pos) + '</b><span>' + U.leagueBadge(c.league, 'big') + '</span><div class="wo-cap">' + U.esc(c.league) + '</div></div>'; Snd.boom();
   await wait(1200);
-  stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-club" style="--c1:' + col[0] + ';--c2:' + col[1] + '">' + U.clubBadge(c.club, 'crest-xl') + '<div class="wo-cap">' + U.esc(c.club) + '</div></div>';
+  stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-club" style="--c1:' + col[0] + ';--c2:' + col[1] + '">' + U.clubBadge(c.club, 'crest-xl') + '<div class="wo-cap">' + U.esc(c.club) + '</div></div>'; Snd.boom();
   await wait(1300);
   stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-card">' + UI.card(c, 'l') + '<div class="wo-name">' + U.esc(c.fn || c.n) + '</div></div>';
-  U.vibrate([30, 60, 30]);
+  U.vibrate([30, 60, 30]); Snd.reveal();
   await wait(1700);
 };
 UI.itemRow = function (u, extraBtns) {
@@ -593,9 +594,11 @@ UI.screens.settings = function () {
   return '<div class="pad"><h4>Názov klubu</h4><div class="row gap"><input class="inp" id="set-name" value="' + U.esc(S.st.name) + '" maxlength="24"><button class="btn" data-act="setName">Uložiť</button></div>' +
     '<h4>Záloha savu</h4><p class="muted small">Skopíruj kód a ulož si ho (napr. do poznámok). Pri update hry sa save prevedie automaticky – kód je pre istotu, alebo na prenos do iného mobilu.</p>' +
     '<div class="row gap"><button class="btn" data-act="exportSave">Exportovať</button><button class="btn ghost" data-act="importSave">Importovať</button></div>' +
+    '<h4>Zvuky</h4><div class="row gap"><button class="btn ' + (S.st.settings.sound !== false ? '' : 'ghost') + '" data-act="setSound" data-v="1">Zapnuté</button><button class="btn ' + (S.st.settings.sound === false ? '' : 'ghost') + '" data-act="setSound" data-v="0">Vypnuté</button></div>' +
     '<h4>Nebezpečná zóna</h4><button class="btn danger" data-act="resetSave">Zmazať save a začať odznova</button>' +
     '<h4>O hre</h4><p class="muted small">Football 27 v' + C.VERSION + ' · save v' + S.st.v + ' · databáza FC 27 (' + DB.list.length + ' hráčov, stav ' + U.esc(DB.snapshot || '') + ').<br>Neoficiálna fanúšikovská hra. Mená hráčov, klubov a líg sú z verejnej databázy EA SPORTS FC 27, dizajn kariet, štíty a ikony sú vlastné. Vlajky: flagcdn.com.</p></div>';
 };
+A.setSound = function (d) { S.st.settings.sound = d.v === '1'; S.notify(); if (d.v === '1') Snd.coin(); UI.refresh(); };
 A.setName = function () { const v = U.$('#set-name').value.trim(); if (v) { S.st.name = v.slice(0, 24); S.notify(); UI.toast('Uložené.'); UI.refresh(); } };
 A.exportSave = function () {
   const code = S.exportCode();

@@ -3,7 +3,7 @@
 
 const C = {};
 
-C.VERSION = '1.1.0';
+C.VERSION = '1.2.0';
 C.SAVE_VERSION = 1;
 C.PERIOD_MS = 30 * 60 * 1000;          // promo „týždeň“ = 30 minút
 C.REWARD_CYCLE_MS = 24 * 60 * 60 * 1000; // týždenné odmeny = 24 h
@@ -343,16 +343,16 @@ C.SBC_UPGRADES = [
   { id: 'up_81', n: 'Výber 81+ (1 z 3)', d: 'Rating tímu 79 a aspoň 2 vzácni.', rep: true, squads: [{ n: 'Hodnotenie 79', req: { n: 11, tr: 79, rare: 2 } }], rew: { pack: 'u_pick81' } },
   { id: 'up_10x80', n: '10× 80+ upgrade', d: 'Rating tímu 81.', rep: true, squads: [{ n: 'Hodnotenie 81', req: { n: 11, tr: 81 } }], rew: { pack: 'u_10x80' } },
   { id: 'up_10x82', n: '10× 82+ upgrade', d: 'Rating tímu 83.', rep: true, squads: [{ n: 'Hodnotenie 83', req: { n: 11, tr: 83 } }], rew: { pack: 'u_10x82' } },
-  { id: 'up_84', n: 'Výber 84+ (1 z 3)', d: 'Rating tímu 84 a 3 ligy.', rep: true, squads: [{ n: 'Hodnotenie 84', req: { n: 11, tr: 84, leagues: { min: 3 } } }], rew: { pack: 'u_pick84' } },
-  { id: 'up_86', n: '2× 86+ upgrade', d: 'Dva tímy – 85 a 86.', rep: true, squads: [{ n: 'Hodnotenie 85', req: { n: 11, tr: 85 } }, { n: 'Hodnotenie 86', req: { n: 11, tr: 86 } }], rew: { pack: 'u_2x86' } },
+  { id: 'up_84', n: 'Výber 84+ (1 z 3)', d: 'Rating tímu 84 a 3 ligy.', rep: true, squads: [{ n: 'Hodnotenie 84', req: { n: 11, tr: 84, leagues: { min: 3 }, chem: 15 } }], rew: { pack: 'u_pick84' } },
+  { id: 'up_86', n: '2× 86+ upgrade', d: 'Dva tímy – 85 a 86.', rep: true, squads: [{ n: 'Hodnotenie 85', req: { n: 11, tr: 85, chem: 16 } }, { n: 'Hodnotenie 86', req: { n: 11, tr: 86, chem: 18 } }], rew: { pack: 'u_2x86' } },
   { id: 'up_totw', n: 'Tím týždňa upgrade', d: 'Garantovaný hráč aktuálneho Tímu týždňa.', rep: true, squads: [{ n: 'Hodnotenie 83', req: { n: 11, tr: 83, rare: 3 } }], rew: { pack: 'u_totw' } },
-  { id: 'up_icon', n: 'Základná Ikona (max. 90)', d: 'Výber 1 z 3 Ikon s ratingom max. 90.', rep: false, squads: [{ n: 'Hodnotenie 86', req: { n: 11, tr: 86 } }, { n: 'Hodnotenie 87', req: { n: 11, tr: 87 } }, { n: 'Ligy a národy', req: { n: 11, tr: 85, nations: { min: 5 }, leagues: { min: 4 } } }], rew: { pack: 'u_icon90' } },
+  { id: 'up_icon', n: 'Základná Ikona (max. 90)', d: 'Výber 1 z 3 Ikon s ratingom max. 90.', rep: false, squads: [{ n: 'Hodnotenie 86', req: { n: 11, tr: 86 } }, { n: 'Hodnotenie 87', req: { n: 11, tr: 87 } }, { n: 'Ligy a národy', req: { n: 11, tr: 85, nations: { min: 5 }, leagues: { min: 4 }, chem: 20 } }], rew: { pack: 'u_icon90' } },
   { id: 'up_hero', n: 'Výber Hrdinu', d: 'Výber 1 z 2 Hrdinov.', rep: false, squads: [{ n: 'Hodnotenie 84', req: { n: 11, tr: 84 } }, { n: 'Hodnotenie 85', req: { n: 11, tr: 85, leagues: { min: 3 } } }], rew: { pack: 'u_hero' } }
 ];
 C.SBC_HYBRID = [
-  { id: 'hy_league', n: 'Ligová súhra', d: 'Aspoň 5 hráčov z jednej ligy a rating 75.', rep: true, squads: [{ n: 'Jedna liga', req: { n: 11, sameLeague: 5, tr: 75 } }], rew: { pack: 'u_pgold' } },
+  { id: 'hy_league', n: 'Ligová súhra', d: 'Aspoň 5 hráčov z jednej ligy a rating 75.', rep: true, squads: [{ n: 'Jedna liga', req: { n: 11, sameLeague: 5, tr: 75, chem: 18 } }], rew: { pack: 'u_pgold' } },
   { id: 'hy_nations', n: 'Svet futbalu', d: 'Aspoň 6 rôznych národností.', rep: true, squads: [{ n: 'Národy', req: { n: 11, nations: { min: 6 }, tr: 74 } }], rew: { pack: 'u_gold', coins: 1000 } },
-  { id: 'hy_club', n: 'Klubová legenda', d: 'Aspoň 3 hráči z rovnakého klubu, rating 78.', rep: true, squads: [{ n: 'Jeden klub', req: { n: 11, sameClub: 3, tr: 78 } }], rew: { pack: 'u_rare' } },
+  { id: 'hy_club', n: 'Klubová legenda', d: 'Aspoň 3 hráči z rovnakého klubu, rating 78.', rep: true, squads: [{ n: 'Jeden klub', req: { n: 11, sameClub: 3, tr: 78, chem: 15 } }], rew: { pack: 'u_rare' } },
   { id: 'hy_women', n: 'Ženská sila', d: 'Rating 80, aspoň 4 ligy.', rep: true, squads: [{ n: 'Mix', req: { n: 11, tr: 80, leagues: { min: 4 } } }], rew: { pack: 'u_rare', coins: 2000 } }
 ];
 /* „Zjednodušené“ výzvy FC 27 – odošli ľubovoľné predmety do skóre */

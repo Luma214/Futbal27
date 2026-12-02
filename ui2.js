@@ -603,7 +603,7 @@ UI.screens.obj = function (tab) {
   const cnt = k => (k === 'found' ? C.FOUNDATIONS.filter(f => !o.foundClaimed[f.id] && (o.found[f.id] || 0) >= f.t).length : k === 'daily' ? C.DAILY.filter(d => !o.daily.claimed[d.id] && (o.daily.prog[d.id] || 0) >= d.t).length : o.weekly.list.filter(w => !o.weekly.claimed[w.id] && (o.weekly.prog[w.id] || 0) >= w.t).length);
   return '<div class="tabs">' + [['daily', 'Denné'], ['weekly', 'Týždenné'], ['found', 'Začiatok']].map(([k, n]) => '<button class="' + (k === tab ? 'on' : '') + '" data-act="go" data-r="obj" data-a="' + k + '">' + n + (cnt(k) ? ' <i class="dot">' + cnt(k) + '</i>' : '') + '</button>').join('') + '</div><div class="pad">' + body + '</div>';
 };
-A.objClaim = function (d) { const got = Obj.claim(d.k, d.id); if (got) { S.notify(); UI.toast('Získané: ' + got.join(', '), 'ok'); UI.refresh(); } };
+A.objClaim = function (d) { const got = Obj.claim(d.k, d.id); if (got) { S.notify(); Snd.coin(); UI.toast('Získané: ' + got.join(', '), 'ok'); UI.refresh(); } };
 
 /* =====================================================================
    EVOLÚCIE
@@ -725,6 +725,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   if (UI._suppressClick && Date.now() - UI._suppressClick < 400) { e.preventDefault(); return; }
+  if (typeof Snd !== 'undefined') Snd.tap();
   const fn = A[el.dataset.act];
   if (!fn) return;
   e.preventDefault();
@@ -734,6 +735,10 @@ document.addEventListener('click', e => {
 UI.tick = function () {
   if (!S.st || !S.st.started) return;
   const sold = Market.process();
+  if (sold.length) Snd.coin();
+  const bm = Bid.process();
+  for (const b of bm) { UI.toast(b.t === 'won' ? 'Vyhral si aukciu: ' + U.esc(b.n) + ' za ' + U.fmt(b.p) : 'Prehodili ťa: ' + U.esc(b.n), b.t === 'won' ? 'ok' : 'err'); if (b.t === 'won') Snd.coin(); }
+  if (bm.length) { S.notify(); if (['watch', 'transfers'].includes(UI.route)) UI.refresh(); }
   for (const s of sold) UI.toast('Predané: ' + U.esc(s.n) + ' za ' + U.fmt(s.price) + ' (+' + U.fmt(s.net) + ')', 'ok');
   Obj.refresh();
   const msgs = Modes.cycleCheck();
@@ -763,7 +768,8 @@ UI.init = async function () {
   Obj.refresh();
   const away = Date.now() - (S.st.lastSeen || Date.now());
   const sold = Market.process();
-  const msgs = Modes.cycleCheck();
+  const bmsg = Bid.process();
+  const msgs = Modes.cycleCheck().concat(bmsg.map(b => b.t === 'won' ? 'Vyhral si aukciu: ' + b.n + ' za ' + U.fmt(b.p) + ' (je v Nepriradených)' : 'Prehodili ťa v aukcii: ' + b.n));
   S.save();
   UI.go('home', [], true);
   if (S.st.match && !S.st.match.applied) UI.showMatch();

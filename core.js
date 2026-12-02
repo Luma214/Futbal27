@@ -363,7 +363,7 @@ S.newState = function (clubName) {
   return {
     v: C.SAVE_VERSION, created: Date.now(), name: clubName || 'Môj klub', coins: C.START_COINS, fp: 0, xp: 0, lvl: 1,
     items: {}, nextUid: 1, squads: [], active: 0, tl: [], unassigned: [], storage: [], packs: [], packSeq: 1,
-    cons: { poschange: 0, chemstyle: 0 }, owned: {},
+    cons: { poschange: 0, chemstyle: 0 }, owned: {}, shopLim: {}, dshop: null, watch: [],
     obj: { found: {}, foundClaimed: {}, daily: { day: '', prog: {}, claimed: {} }, weekly: { cycle: -1, list: [], prog: {}, claimed: {} } },
     sbc: { done: {}, prog: {} },
     rivals: { cycle: Promo.cycle(), div: 0, pts: 0, best: 0, wins: 0, played: 0, cpb: 0 },
@@ -718,7 +718,8 @@ Market.search = function (f) {
       const bin = U.roundPrice(mv * (bargain ? 0.86 + r() * 0.08 : 0.98 + r() * 0.22));
       if (f.minP && bin < +f.minP) continue;
       if (f.maxP && bin > +f.maxP) continue;
-      listings.push({ id: c.k + ':' + i + ':' + seed.length, k: c.k, bin, start: U.roundPrice(bin * (0.75 + r() * 0.15)), exp: 60000 + Math.floor(r() * 3600000), bargain });
+      const exp = 60000 + Math.floor(r() * 3600000);
+      listings.push({ id: c.k + ':' + i + ':' + seed, k: c.k, bin, start: U.roundPrice(bin * (0.75 + r() * 0.15)), exp, expAt: Date.now() + exp, bargain });
     }
   }
   const sorts = { pa: (a, b) => a.bin - b.bin, pd: (a, b) => b.bin - a.bin, ra: (a, b) => Cards.get(a.k).r - Cards.get(b.k).r, rd: (a, b) => Cards.get(b.k).r - Cards.get(a.k).r, ex: (a, b) => a.exp - b.exp };
@@ -876,7 +877,7 @@ SBC.playerSbcs = function () {
   for (const c of picks) {
     const t = Math.min(88, c.r - 5);
     out.push({ id: 'p_' + c.k, n: c.n, d: 'Získaj špeciálnu kartu ' + c.n + ' z edície ' + C.EDITIONS[ed].n + '.', rep: false, player: c.k, exp: Promo.nextAt(),
-      squads: [{ n: 'Hodnotenie ' + (t - 1), req: { n: 11, tr: t - 1 } }, { n: 'Hodnotenie ' + t, req: { n: 11, tr: t, rare: 4 } }].concat(c.r >= 90 ? [{ n: 'Hodnotenie ' + (t + 1), req: { n: 11, tr: t + 1, leagues: { min: 3 } } }] : []),
+      squads: [{ n: 'Hodnotenie ' + (t - 1), f: '4-3-3', req: { n: 11, tr: t - 1, chem: 15 } }, { n: 'Hodnotenie ' + t, f: '4-4-2', req: { n: 11, tr: t, rare: 4, chem: 18 } }].concat(c.r >= 90 ? [{ n: 'Hodnotenie ' + (t + 1), req: { n: 11, tr: t + 1, leagues: { min: 3 } } }] : []),
       rew: { item: c.k } });
   }
   const legs = Promo.team(p).map(Cards.get).filter(c => c && c.legend);
@@ -889,13 +890,13 @@ SBC.playerSbcs = function () {
   return out;
 };
 SBC.all = function () {
-  return { players: SBC.playerSbcs(), upgrades: C.SBC_UPGRADES, hybrid: C.SBC_HYBRID, score: C.SBC_SCORE };
+  return { players: SBC.playerSbcs(), daily: (typeof DailySBC !== 'undefined' ? DailySBC.list() : []), upgrades: C.SBC_UPGRADES, hybrid: C.SBC_HYBRID, score: C.SBC_SCORE };
 };
 SBC.find = function (id) {
   const a = SBC.all();
-  return a.players.concat(a.upgrades, a.hybrid).find(s => s.id === id);
+  return a.players.concat(a.daily, a.upgrades, a.hybrid).find(s => s.id === id);
 };
-SBC.check = function (req, cards) {
+SBC.check = function (req, cards, slots) {
   const res = [];
   const filled = cards.filter(Boolean);
   const add = (ok, txt) => res.push({ ok, txt });
@@ -907,6 +908,7 @@ SBC.check = function (req, cards) {
   if (req.sameLeague) { const n = Math.max(0, ...Object.values(cnt('league'))); add(n >= req.sameLeague, 'Hráči z jednej ligy: min. ' + req.sameLeague + ' (' + n + ')'); }
   if (req.sameNation) { const n = Math.max(0, ...Object.values(cnt('nat'))); add(n >= req.sameNation, 'Rovnaká národnosť: min. ' + req.sameNation + ' (' + n + ')'); }
   if (req.sameClub) { const n = Math.max(0, ...Object.values(cnt('club'))); add(n >= req.sameClub, 'Hráči z jedného klubu: min. ' + req.sameClub + ' (' + n + ')'); }
+  if (req.chem) { const sl = slots || C.FORMATIONS[req.f || '4-4-2'].map(s => s[0]); const ch = Chem.calc(cards.concat(new Array(11).fill(null)).slice(0, 11), sl).total; add(ch >= req.chem, 'Chémia tímu: min. ' + req.chem + ' (' + ch + ')'); }
   if (req.rare) { const n = filled.filter(c => c.rare).length; add(n >= req.rare, 'Vzácni hráči: min. ' + req.rare + ' (' + n + ')'); }
   for (const t of ['bronze', 'silver', 'gold']) if (req[t]) { const n = filled.filter(c => c.tier === t && !c.special).length; add(n >= req[t], ({ bronze: 'Bronzoví', silver: 'Strieborní', gold: 'Zlatí' })[t] + ' hráči: ' + n + '/' + req[t]); }
   return { ok: res.every(x => x.ok), lines: res };
@@ -942,9 +944,17 @@ SBC.autofill = function (req, chosen) {
   }
   return out;
 };
+/* rozmiestni hráčov na pozície formácie (kvôli chémii) */
+SBC.arrange = function (uids, f) {
+  const slots = C.FORMATIONS[f || '4-4-2'].map(s => s[0]);
+  const items = uids.filter(Boolean).map(u => ({ u, c: S.card(u) }));
+  const res = Sim.bestXI(items, slots, x => x.c, 'u').xi;
+  const rest = items.filter(x => !res.includes(x.u)).map(x => x.u);
+  return res.map(u => u || rest.shift() || null);
+};
 SBC.submit = function (sbc, sqIdx, uids) {
   const cards = uids.map(u => (u ? S.card(u) : null));
-  const chk = SBC.check(sbc.squads[sqIdx].req, cards);
+  const chk = SBC.check(sbc.squads[sqIdx].req, cards, C.FORMATIONS[sbc.squads[sqIdx].f || '4-4-2'].map(s => s[0]));
   if (!chk.ok) return { ok: false, msg: 'Nesplnené požiadavky.' };
   for (const u of uids) if (u) S.removeItem(u);
   const pr = S.st.sbc.prog[sbc.id] = S.st.sbc.prog[sbc.id] || [];

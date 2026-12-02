@@ -83,6 +83,7 @@ Sim.strength = function (team) {
   cards.forEach((c, i) => {
     if (!c) return;
     let f = c.f.slice();
+    if (typeof Roles !== 'undefined') { const rb = Roles.bonus(c, slots[i]); if (rb) f = f.map(v => Math.min(99, v + rb)); }
     const cs = c.cs && C.CHEM_STYLES[c.cs];
     if (cs) f = f.map((v, j) => Math.min(99, v + Math.round(cs.b[j] * chem.per[i] / 3)));
     const mult = [0.86, 0.93, 0.98, 1.0][chem.per[i]] * (chem.inPos[i] ? 1 : 0.88);
