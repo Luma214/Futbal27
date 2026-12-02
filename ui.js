@@ -355,7 +355,7 @@ UI.screens.store = function (tab) {
   let body = '';
   if (tab === 'promo' || tab === 'classic') {
     const ed = Promo.edOf(Promo.period());
-    body = (tab === 'promo' ? '<div class="note">Aktuálne promo: <b>' + C.EDITIONS[ed].n + '</b> · končí o ' + UI.cd(Promo.nextAt()) + '</div>' : '') +
+    body = (tab === 'promo' ? '<div class="note">Aktuálne promo: <b>' + C.EDITIONS[ed].n + '</b> · končí za ' + UI.cd(Promo.nextAt()) + '</div>' : '') +
       C.SHOP_PACKS[tab].map(k => {
         const P = C.PACKS[k];
         return '<div class="pack-row">' + UI.packArt(P.art, '', 'sm') + '<div class="pr-info"><h4>' + U.esc(P.n) + (P.tr ? '' : ' <span class="ut">⊘</span>') + '</h4><p class="muted small">' + U.esc(P.desc) + '</p><div class="row gap">' +
@@ -463,6 +463,7 @@ UI.openPack = async function (key, src) {
     if (chosen === 'cancel') return;
     resolveAct = null;
     res.cards = [chosen]; res.extras = [];
+    if (S.st.pickLock) delete S.st.pickLock[key];
   }
   /* príjem kariet hneď – nič sa nestratí, ani pri zatvorení */
   const uids = Packs.receive(res);
@@ -593,7 +594,7 @@ UI.screens.stats = function () {
 UI.screens.settings = function () {
   return '<div class="pad"><h4>Názov klubu</h4><div class="row gap"><input class="inp" id="set-name" value="' + U.esc(S.st.name) + '" maxlength="24"><button class="btn" data-act="setName">Uložiť</button></div>' +
     '<h4>Záloha savu</h4><p class="muted small">Skopíruj kód a ulož si ho (napr. do poznámok). Pri update hry sa save prevedie automaticky – kód je pre istotu, alebo na prenos do iného mobilu.</p>' +
-    '<div class="row gap"><button class="btn" data-act="exportSave">Exportovať</button><button class="btn ghost" data-act="importSave">Importovať</button></div>' +
+    '<p class="muted small">Posledná záloha: ' + (S.st.lastBackup ? (Date.now() - S.st.lastBackup < 864e5 ? 'dnes' : 'pred ' + Math.floor((Date.now() - S.st.lastBackup) / 864e5) + ' d') : 'ešte nikdy') + '</p><div class="row gap"><button class="btn" data-act="exportSave">Exportovať</button><button class="btn ghost" data-act="importSave">Importovať</button></div>' +
     '<h4>Zvuky</h4><div class="row gap"><button class="btn ' + (S.st.settings.sound !== false ? '' : 'ghost') + '" data-act="setSound" data-v="1">Zapnuté</button><button class="btn ' + (S.st.settings.sound === false ? '' : 'ghost') + '" data-act="setSound" data-v="0">Vypnuté</button></div>' +
     '<h4>Nebezpečná zóna</h4><button class="btn danger" data-act="resetSave">Zmazať save a začať odznova</button>' +
     '<h4>O hre</h4><p class="muted small">Football 27 v' + C.VERSION + ' · save v' + S.st.v + ' · databáza FC 27 (' + DB.list.length + ' hráčov, stav ' + U.esc(DB.snapshot || '') + ').<br>Neoficiálna fanúšikovská hra. Mená hráčov, klubov a líg sú z verejnej databázy EA SPORTS FC 27, dizajn kariet, štíty a ikony sú vlastné. Vlajky: flagcdn.com.</p></div>';

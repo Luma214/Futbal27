@@ -18,10 +18,10 @@ UI.screens.home = function () {
   const dailyDone = C.DAILY.filter(d => (S.st.obj.daily.prog[d.id] || 0) >= d.t).length;
   const need = C.xpForLevel(S.st.lvl);
   const banners = [
-    '<div class="hb pr-' + C.EDITIONS[ed].theme + '" data-act="go" data-r="store" data-a="promo"><div class="hb-top"><span class="tag live">● LIVE</span><span>Končí o ' + UI.cd(Promo.nextAt()) + '</span></div><h2>' + C.EDITIONS[ed].n + '</h2><p>' + team.length + ' nových kariet v balíčkoch a výzvach</p><div class="hb-cards">' + team.slice(0, 3).map(c => UI.card(c, 's')).join('') + '</div><span class="hb-cta">Do obchodu ' + U.ico('chev') + '</span></div>',
-    '<div class="hb hb-totw" data-act="showTotw"><div class="hb-top"><span class="tag">TÍM TÝŽDŇA</span><span>Nový o ' + UI.cd(Promo.nextAt()) + '</span></div><h2>Tím týždňa</h2><p>Najlepší hráči kola – v balíčkoch aj na trhu</p><div class="hb-cards">' + totw.slice(0, 3).map(c => UI.card(c, 's')).join('') + '</div><span class="hb-cta">Pozrieť tím ' + U.ico('chev') + '</span></div>',
-    psbc ? '<div class="hb hb-sbc" data-act="go" data-r="sbcd" data-a="' + psbc.id + '"><div class="hb-top"><span class="tag">HRÁČSKA VÝZVA</span><span>Končí o ' + UI.cd(psbc.exp) + '</span></div><div class="hb-split"><div>' + UI.card(Cards.get(psbc.player), 'm') + '</div><div><h2>' + U.esc(psbc.n) + '</h2><p>' + psbc.squads.length + ' tímy na splnenie</p><span class="hb-cta">Otvoriť výzvu ' + U.ico('chev') + '</span></div></div></div>' : '',
-    '<div class="hb hb-shop" data-act="go" data-r="store" data-a="offers"><div class="hb-top"><span class="tag">LIMITOVANÁ PONUKA</span><span>Končí o ' + UI.cd(offer.exp) + '</span></div><div class="hb-split"><div>' + UI.packArt(C.allPacks()[offer.pack].art, '', 'sm') + '</div><div><h2>' + U.esc(offer.n) + '</h2><p>' + U.esc(offer.d) + '</p><span class="hb-cta">' + UI.cost(offer.c, offer.fp) + '</span></div></div></div>',
+    '<div class="hb pr-' + C.EDITIONS[ed].theme + '" data-act="go" data-r="store" data-a="promo"><div class="hb-top"><span class="tag live">● LIVE</span><span>Končí za ' + UI.cd(Promo.nextAt()) + '</span></div><h2>' + C.EDITIONS[ed].n + '</h2><p>' + team.length + ' nových kariet v balíčkoch a výzvach</p><div class="hb-cards">' + team.slice(0, 3).map(c => UI.card(c, 's')).join('') + '</div><span class="hb-cta">Do obchodu ' + U.ico('chev') + '</span></div>',
+    '<div class="hb hb-totw" data-act="showTotw"><div class="hb-top"><span class="tag">TÍM TÝŽDŇA</span><span>Nový za ' + UI.cd(Promo.nextAt()) + '</span></div><h2>Tím týždňa</h2><p>Najlepší hráči kola – v balíčkoch aj na trhu</p><div class="hb-cards">' + totw.slice(0, 3).map(c => UI.card(c, 's')).join('') + '</div><span class="hb-cta">Pozrieť tím ' + U.ico('chev') + '</span></div>',
+    psbc ? '<div class="hb hb-sbc" data-act="go" data-r="sbcd" data-a="' + psbc.id + '"><div class="hb-top"><span class="tag">HRÁČSKA VÝZVA</span><span>Končí za ' + UI.cd(psbc.exp) + '</span></div><div class="hb-split"><div>' + UI.card(Cards.get(psbc.player), 'm') + '</div><div><h2>' + U.esc(psbc.n) + '</h2><p>' + psbc.squads.length + ' tímy na splnenie</p><span class="hb-cta">Otvoriť výzvu ' + U.ico('chev') + '</span></div></div></div>' : '',
+    '<div class="hb hb-shop" data-act="go" data-r="store" data-a="offers"><div class="hb-top"><span class="tag">LIMITOVANÁ PONUKA</span><span>Končí za ' + UI.cd(offer.exp) + '</span></div><div class="hb-split"><div>' + UI.packArt(C.allPacks()[offer.pack].art, '', 'sm') + '</div><div><h2>' + U.esc(offer.n) + '</h2><p>' + U.esc(offer.d) + '</p><span class="hb-cta">' + UI.cost(offer.c, offer.fp) + '</span></div></div></div>',
     '<div class="hb hb-obj" data-act="go" data-r="obj"><div class="hb-top"><span class="tag">CIELE</span>' + (ob ? '<span class="pill hot">' + ob + ' na vyzdvihnutie</span>' : '') + '</div><h2>Denné ciele</h2><p>Splnené ' + dailyDone + ' z ' + C.DAILY.length + '</p>' + UI.bar(dailyDone, C.DAILY.length) + '<span class="hb-cta">Otvoriť ciele ' + U.ico('chev') + '</span></div>'
   ].filter(Boolean);
   UI.after = UI.bindHub;
@@ -68,12 +68,12 @@ UI.screens.store = function (tab) {
   const offers = ShopX.offers();
   const P = C.PACKS[dl.deal.k];
   return bar + '<div class="pad">' + (S.st.packs.length ? '<div class="alert gold" data-act="go" data-r="mypacks">' + U.ico('pack') + 'Moje balíčky: <b>' + S.st.packs.length + '</b> – ťukni a otvor</div>' : '') +
-    '<div class="sec-h"><h4>Denná ponuka</h4><span class="muted small">Obnoví sa o ' + UI.cd(dl.end) + '</span></div>' +
+    '<div class="sec-h"><h4>Denná ponuka</h4><span class="muted small">Obnoví sa za ' + UI.cd(dl.end) + '</span></div>' +
     '<div class="offer">' + UI.packArt('gold', '', 'sm') + '<div class="pr-info"><h4>Denný darček</h4><p class="muted small">Zadarmo raz za deň: 1 vzácny + 5 zlatých hráčov.</p>' +
       (dl.free ? '<span class="tag ok">Vyzdvihnuté</span>' : '<button class="btn sm" data-act="dailyFree">Vyzdvihnúť zadarmo</button>') + '</div></div>' +
     '<div class="offer">' + UI.packArt(P.art, '', 'sm') + '<div class="pr-info"><h4>' + U.esc(dl.deal.n) + ' <span class="tag disc">−25 %</span></h4><p class="muted small">' + U.esc(P.desc) + ' Limit: 1× za deň.</p>' +
       (dl.dealBought ? '<span class="tag ok">Kúpené</span>' : '<div class="row gap"><button class="btn sm" data-act="dailyDeal" data-w="c">' + UI.coin + U.fmt(dl.deal.c) + ' <s>' + U.fmt(dl.deal.orig) + '</s></button>' + (dl.deal.fp ? '<button class="btn sm fp" data-act="dailyDeal" data-w="fp">' + UI.fpIco + U.fmt(dl.deal.fp) + '</button>' : '') + '</div>') + '</div></div>' +
-    '<div class="sec-h"><h4>Limitované ponuky</h4><span class="muted small">Končia o ' + UI.cd(Promo.nextAt()) + '</span></div>' +
+    '<div class="sec-h"><h4>Limitované ponuky</h4><span class="muted small">Končia za ' + UI.cd(Promo.nextAt()) + '</span></div>' +
     offers.map((o, i) => {
       const b = ShopX.bought(o.key), full = b >= o.lim;
       const art = (C.allPacks()[o.pack] || {}).art || 'gold';
@@ -252,7 +252,7 @@ UI.bidModal = function (w, l) {
   const done = w && ['won', 'lost', 'bought', 'expired'].includes(w.st);
   UI._bidRef = { w, l };
   UI.modal('<div class="center">' + UI.card(c, 'l') + '</div><h3 class="center">' + U.esc(c.fn || c.n) + '</h3>' +
-    '<div class="bid-box"><div><span>Aktuálna ponuka</span><b>' + (cur ? U.fmt(cur) : '–') + '</b></div><div><span>Kúpiť hneď</span><b>' + U.fmt(w ? w.bin : l.bin) + '</b></div><div><span>Končí o</span><b>' + UI.cd(exp) + '</b></div></div>' +
+    '<div class="bid-box"><div><span>Aktuálna ponuka</span><b>' + (cur ? U.fmt(cur) : '–') + '</b></div><div><span>Kúpiť hneď</span><b>' + U.fmt(w ? w.bin : l.bin) + '</b></div><div><span>Končí za</span><b>' + UI.cd(exp) + '</b></div></div>' +
     (w ? '<div class="note ' + (w.st === 'lead' || w.st === 'won' ? 'ok' : '') + '">Stav: <b>' + UI.watchLabel(w) + '</b>' + (w.mine ? ' · tvoja ponuka ' + U.fmt(w.mine) : '') + '</div>' : '') +
     '<div class="muted small center">Trhová cena okolo ' + U.fmt(ph.common) + ' · máš ' + U.fmt(S.st.coins) + ' mincí</div>' +
     (done ? '' : '<label class="lbl">Tvoja ponuka (licitovanie)</label><div class="stepper"><button data-act="lstStep" data-f="bidv" data-d="-1">−</button><input class="inp" type="number" inputmode="numeric" id="bidv" value="' + minB + '"><button data-act="lstStep" data-f="bidv" data-d="1">+</button></div>' +
@@ -420,7 +420,7 @@ UI.screens.sbcd = function (id) {
   const tr = Chem.rating(cards);
   const pc = s.player ? Cards.get(s.player) : null;
   const pitch = F.map(([pos, x, y], i) => { const P = UI.persp(x, y); return '<div class="slot" style="left:' + P[0] + '%;top:' + P[1] + '%;z-index:' + Math.round(y) + '" data-act="sbcSlot" data-id="' + id + '" data-i="' + i + '">' + (cards[i] ? UI.card(cards[i], 's', { chem: ch.per[i], oop: !ch.inPos[i], slotPos: pos }) : UI.card(null, 's')) + '<span class="slot-pos">' + C.posSk(pos) + '</span></div>'; }).join('');
-  return '<div class="pad">' + (pc ? '<div class="sbc-head">' + UI.card(pc, 'm', { attrs: ' data-act="cardInfo" data-k="' + pc.k + '"' }) + '<div><h3>' + U.esc(s.n) + '</h3><p class="muted small">' + U.esc(s.d) + '</p>' + (s.exp ? '<p class="small">Končí o ' + UI.cd(s.exp) + '</p>' : '') + '</div></div>' : '<div class="note">' + U.esc(s.d) + ' Odmena: ' + UI.rewText(s.rew) + '</div>') +
+  return '<div class="pad">' + (pc ? '<div class="sbc-head">' + UI.card(pc, 'm', { attrs: ' data-act="cardInfo" data-k="' + pc.k + '"' }) + '<div><h3>' + U.esc(s.n) + '</h3><p class="muted small">' + U.esc(s.d) + '</p>' + (s.exp ? '<p class="small">Končí za ' + UI.cd(s.exp) + '</p>' : '') + '</div></div>' : '<div class="note">' + U.esc(s.d) + ' Odmena: ' + UI.rewText(s.rew) + '</div>') +
     (s.squads.length > 1 ? '<div class="chips">' + s.squads.map((q, i) => '<button class="chip ' + (i === st.sq ? 'on' : '') + (pr[i] ? ' done' : '') + '" data-act="sbcSq" data-id="' + id + '" data-i="' + i + '">' + (pr[i] ? '✓ ' : '') + U.esc(q.n) + '</button>').join('') + '</div>' : '') +
     (pr[st.sq] ? '<div class="note ok">Tento tím je už odoslaný.</div>' :
     '<div class="sbc-sum"><div><span>Formácia</span><b>' + f + '</b></div><div><span>Hodnotenie</span><b>' + tr + '</b></div><div><span>Chémia</span><b>' + ch.total + '/33</b></div></div>' +
@@ -451,3 +451,38 @@ A.sbcSubmit = function (d) {
     else { UI.toast('Tím odoslaný. Pokračuj ďalším.', 'ok'); UI.refresh(); }
   });
 };
+
+/* =====================================================================
+   v1.2.1 – pripomienka zálohy, nápoveda pri posúvaní kariet
+   ===================================================================== */
+UI.backupDue = function () {
+  if (!S.st || !S.st.started) return false;
+  const now = Date.now(), DAY = 864e5;
+  if ((S.st.backupSnooze || 0) > now) return false;
+  const since = S.st.lastBackup || S.st.created || now;
+  return now - since > 3 * DAY;
+};
+UI.backupCheck = function () {
+  if (!UI.backupDue() || U.$('.modal')) return;
+  const code = S.exportCode();
+  UI.modal('<div class="backup-ico">' + U.ico('save') + '</div><h3 class="center">Zálohuj si save</h3>' +
+    '<p class="muted small center">Save je uložený len v tomto prehliadači. Keď vymažeš dáta Safari alebo prehliadača, prídeš oň. Skopíruj si kód a ulož ho napr. do Poznámok – cez Klub → Nastavenia → Importovať ho kedykoľvek obnovíš.</p>' +
+    '<textarea class="inp code" readonly id="exp-code">' + code + '</textarea>' +
+    '<button class="btn wide" data-act="copyCode">Kopírovať kód</button><button class="btn wide ghost" data-act="backupLater">Pripomenúť zajtra</button>', { cls: 'sm' });
+};
+A.backupLater = function () { S.st.backupSnooze = Date.now() + 864e5; S.save(); UI.closeModal(); };
+(function () {
+  const orig = A.copyCode;
+  A.copyCode = function (d) { orig(d); S.st.lastBackup = Date.now(); S.st.backupSnooze = 0; S.save(); };
+})();
+
+UI.tabHints = function () {
+  U.$$('.tabs').forEach(t => {
+    const more = t.scrollWidth - t.clientWidth > 4;
+    t.classList.toggle('more-r', more && t.scrollLeft + t.clientWidth < t.scrollWidth - 4);
+    t.classList.toggle('more-l', more && t.scrollLeft > 4);
+  });
+};
+document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('tabs')) UI.tabHints(); }, true);
+window.addEventListener('resize', () => UI.tabHints());
+new MutationObserver(() => requestAnimationFrame(UI.tabHints)).observe(document.getElementById('view'), { childList: true });

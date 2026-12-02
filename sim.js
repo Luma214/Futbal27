@@ -149,7 +149,10 @@ Sim.play = function (home, away, seed, opts) {
       const att = t ? SA : SH, def = t ? SH : SA;
       const cards = t ? aCards : hCards, slots = t ? aSlots : hSlots;
       const q = att.A - (def.D * 0.65 + def.G * 0.35);
-      const pGoal = U.clamp(0.27 + q * 0.017, 0.07, 0.62);
+      let pGoal = U.clamp(0.27 + q * 0.017, 0.07, 0.62);
+      /* strop: po 5 góloch sa skóruje ťažšie, viac ako 7 gólov v zápase nepadne */
+      const tot = score[0] + score[1];
+      if (tot >= 7) pGoal = 0; else if (tot >= 5) pGoal *= 0.5;
       const si = pickPlayer(cards, slots, 'goal');
       if (si === undefined) continue;
       const P = cards[si].n;

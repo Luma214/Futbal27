@@ -630,6 +630,10 @@ Packs.open = function (key) {
   const cards = [];
   const p = Promo.period();
   if (P.pick) {
+    /* ponuka sa uloží – zatvorenie a nové otvorenie ukáže tých istých hráčov */
+    S.st.pickLock = S.st.pickLock || {};
+    const lock = S.st.pickLock[key];
+    if (lock && lock.opts && lock.opts.every(k => Cards.get(k))) return { pick: true, opts: lock.opts.slice(), tr: P.tr };
     const [n, lo, hi, kind] = P.pick; const opts = []; let guard = 0;
     while (opts.length < n && guard++ < 200) {
       let c;
@@ -638,6 +642,7 @@ Packs.open = function (key) {
       else c = r() < 0.08 ? Packs.sampleSpecial(r, lo) : Packs.sampleBase(r, 'gold', null, lo, hi);
       if (c && !opts.find(o => o.k === c.k)) opts.push(c);
     }
+    S.st.pickLock[key] = { opts: opts.map(c => c.k), at: Date.now() }; S.save();
     return { pick: true, opts: opts.map(c => c.k), tr: P.tr };
   }
   for (const [n, tier, rare, minR, maxR] of P.slots) {

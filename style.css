@@ -593,3 +593,15 @@ h2 { font-size: 26px; } h3 { font-size: 21px; } h4 { font-size: 17px; font-weigh
 .sbc-pitch { margin-bottom: 10px; }
 .hb-cards { max-width: calc(100% - 128px); }
 .bid-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; } .bid-actions .btn.wide { grid-column: 1 / -1; }
+
+/* ===== v1.2.1 ===== */
+.pitch3d { width: min(calc(100% - 16px), calc(64vh * .74)); aspect-ratio: .74; margin: 2px auto 2px; }
+.pitch3d .fc.sz-s { font-size: 6px; }
+.pitch3d .slot-pos { margin-top: -4px; position: relative; z-index: 2; }
+.bench-h { gap: 10px; flex-wrap: nowrap; } .bench-h h4 { flex: none; margin: 0; } .bench-h span { text-align: right; line-height: 1.2; }
+.hb-cards .fc.sz-s { font-size: 5.2px; } .hb-cards { gap: 5px; }
+.tabs.more-r { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+.tabs.more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%); mask-image: linear-gradient(90deg, transparent, #000 18%); }
+.tabs.more-l.more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+.backup-ico { width: 54px; height: 54px; margin: 4px auto 8px; display: grid; place-items: center; border-radius: 16px; background: #3ef0b41f; color: var(--acc); }
+.pitch3d .turf { top: -15%; }

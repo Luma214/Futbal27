@@ -3,7 +3,7 @@
 
 const C = {};
 
-C.VERSION = '1.2.0';
+C.VERSION = '1.2.1';
 C.SAVE_VERSION = 1;
 C.PERIOD_MS = 30 * 60 * 1000;          // promo „týždeň“ = 30 minút
 C.REWARD_CYCLE_MS = 24 * 60 * 60 * 1000; // týždenné odmeny = 24 h

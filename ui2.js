@@ -7,7 +7,7 @@
 UI.sel = null;
 UI.persp = function (x, y) { // perspektíva ihriska
   const t = y / 100;
-  return [50 + (x - 50) * (0.74 + 0.26 * t), 5 + y * 0.88];
+  return [50 + (x - 50) * (0.88 + 0.12 * t), -4 + y * 1.02];
 };
 UI.screens.squad = function () {
   const sq = S.squad();
@@ -32,7 +32,7 @@ UI.screens.squad = function () {
     '<div class="row gap sq-btns"><button class="btn sm ghost" data-act="autoSquad">Generátor tímu</button>' +
     ['att', 'bal', 'def'].map(t => '<button class="btn sm ' + ((sq.tac || 'bal') === t ? '' : 'ghost') + '" data-act="setTac" data-t="' + t + '">' + ({ att: 'Útočná', bal: 'Vyrovnaná', def: 'Obranná' })[t] + '</button>').join('') + '</div></div>' +
     '<div class="pitch3d"><div class="turf"><div class="pitch-lines"></div></div>' + pitch + '</div>' + selBar +
-    '<div class="bench-h"><h4>Náhradníci</h4><span class="muted small">Potiahni hráča prstom alebo ťukni a vyber miesto</span></div><div class="bench">' + bench + '</div><div style="height:20px"></div>';
+    '<div class="bench-h"><h4>Náhradníci</h4><span class="muted small">Potiahni alebo ťukni a vyber miesto</span></div><div class="bench">' + bench + '</div><div style="height:20px"></div>';
 };
 A.slotTap = function (d) {
   const sq = S.squad();
@@ -164,7 +164,7 @@ UI.screens.market = function () {
   let res = '';
   if (UI.mres) {
     res = '<div class="sec-h"><h4>Výsledky (' + UI.mres.length + ')</h4><button class="btn sm ghost" data-act="mSearch">Obnoviť</button></div>' +
-      (UI.mres.length ? UI.mres.map((l, i) => { const c = Cards.get(l.k); return '<div class="irow" data-act="mBuyInfo" data-i="' + i + '">' + UI.card(c, 'xs') + '<div class="ir-main"><div class="ir-n">' + U.esc(c.n) + ' <span class="muted small">' + Cards.edName(c) + '</span></div><div class="ir-s">' + U.clubBadge(c.club, 'crest-sm') + U.flag(c.nat) + ' <span class="muted small">Končí o ' + U.time(l.exp) + '</span></div></div><div class="ir-r"><div class="bin">' + UI.coin + U.fmt(l.bin) + '</div><span class="muted small">Okamžite</span></div></div>'; }).join('') : '<div class="empty">Nič sa nenašlo. Uprav filtre.</div>');
+      (UI.mres.length ? UI.mres.map((l, i) => { const c = Cards.get(l.k); return '<div class="irow" data-act="mBuyInfo" data-i="' + i + '">' + UI.card(c, 'xs') + '<div class="ir-main"><div class="ir-n">' + U.esc(c.n) + ' <span class="muted small">' + Cards.edName(c) + '</span></div><div class="ir-s">' + U.clubBadge(c.club, 'crest-sm') + U.flag(c.nat) + ' <span class="muted small">Končí za ' + U.time(l.exp) + '</span></div></div><div class="ir-r"><div class="bin">' + UI.coin + U.fmt(l.bin) + '</div><span class="muted small">Okamžite</span></div></div>'; }).join('') : '<div class="empty">Nič sa nenašlo. Uprav filtre.</div>');
   }
   return '<div class="pad"><div class="mf">' +
     '<input class="inp full" placeholder="Meno hráča" value="' + U.esc(f.name) + '" data-mf="name">' +
@@ -777,6 +777,7 @@ UI.init = async function () {
   if (sold.length || msgs.length) {
     UI.modal('<h3>Kým si bol preč' + (away > 60000 ? ' (' + U.time(away) + ')' : '') + '</h3>' + (sold.length ? '<p><b>Predané na trhu:</b></p><ul class="list">' + sold.map(s => '<li>' + U.esc(s.n) + ' – ' + U.fmt(s.price) + ' (+' + U.fmt(s.net) + ' po dani)</li>').join('') + '</ul>' : '') + msgs.map(m => '<p>' + U.esc(m) + '</p>').join('') + '<button class="btn wide" data-act="mclose">OK</button>', { cls: 'sm' });
   }
+  else if (UI.backupCheck) setTimeout(UI.backupCheck, 1500);
   S.listeners.push(() => UI.updateHeader());
   setInterval(UI.tick, 1000);
 };
