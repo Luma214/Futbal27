@@ -9,16 +9,12 @@ const A = UI.acts;
    ===================================================================== */
 UI.face = function (c) {
   const col = U.clubColors(c.club);
-  const skin = ['#f1c9a5', '#e0ac85', '#c68b62', '#a8704b', '#7d5236', '#5c3a26'][U.hash('s' + c.id) % 6];
-  const hair = ['#1b1b1b', '#3b2a1e', '#6b4a2e', '#c9a35f', '#2a2a2a', '#8a5a2b'][U.hash('h' + c.id) % 6];
   const long = c.g === 1 && U.hash('l' + c.id) % 3 !== 0;
   return '<svg class="fc-face" viewBox="0 0 100 100" aria-hidden="true">' +
-    (long ? '<path d="M28 34 Q26 66 34 74 L66 74 Q74 66 72 34 Z" fill="' + hair + '"/>' : '') +
-    '<path d="M14 100 Q16 74 36 68 L64 68 Q84 74 86 100 Z" fill="' + col[0] + '"/>' +
-    '<path d="M40 68 L50 80 L60 68 Z" fill="' + col[1] + '"/>' +
-    '<rect x="43" y="56" width="14" height="14" rx="5" fill="' + skin + '"/>' +
-    '<ellipse cx="50" cy="40" rx="17" ry="20" fill="' + skin + '"/>' +
-    '<path d="M33 38 Q33 18 50 18 Q67 18 67 38 Q62 27 50 27 Q38 27 33 38 Z" fill="' + hair + '"/>' +
+    (long ? '<path d="M31 30 C27 56 32 68 39 72 L61 72 C68 68 73 56 69 30 Z" fill="currentColor" opacity=".75"/>' : '') +
+    '<path d="M8 100 C10 80 24 71 39 67 L43 59 L57 59 L61 67 C76 71 90 80 92 100 Z" fill="currentColor"/>' +
+    '<ellipse cx="50" cy="35" rx="15.5" ry="19" fill="currentColor"/>' +
+    '<path d="M39 67 L50 79 L61 67" fill="none" stroke="' + col[0] + '" stroke-width="3.2" stroke-linejoin="round" opacity=".9"/>' +
     '</svg>';
 };
 UI.card = function (c, size, opt) {
@@ -29,17 +25,20 @@ UI.card = function (c, size, opt) {
   const ed = C.EDITIONS[c.ed];
   const edLabel = c.ed === 'base' ? '' : (ed ? ed.short : '');
   let stats = '';
-  if (size !== 'xs') stats = '<div class="fc-stats">' + labels.map((l, i) => '<span><b>' + c.f[i] + '</b><i>' + l + '</i></span>').join('') + '</div>';
+  if (size !== 'xs' && size !== 's') {
+    const st = i => '<span><b>' + c.f[i] + '</b><i>' + labels[i] + '</i></span>';
+    stats = '<div class="fc-stats"><div>' + st(0) + st(1) + st(2) + '</div><div>' + st(3) + st(4) + st(5) + '</div></div>';
+  }
   const chem = opt.chem != null ? '<div class="fc-chem">' + [0, 1, 2].map(i => '<i class="' + (i < opt.chem ? 'on' : '') + '"></i>').join('') + '</div>' : '';
   const oop = opt.oop ? '<div class="fc-oop">!</div>' : '';
-  const ut = opt.untr ? '<div class="fc-ut" title="Neobchodovateľná">⊘</div>' : '';
+  const ut = opt.untr ? '<div class="fc-ut" title="Neobchodovateľná"></div>' : '';
   return '<div class="fc ' + Cards.tierClass(c) + ' sz-' + (size || 'm') + (opt.cls ? ' ' + opt.cls : '') + '"' + (opt.attrs || '') + '>' +
-    '<div class="fc-bg"></div><div class="fc-shine"></div>' +
-    '<div class="fc-r">' + c.r + '</div><div class="fc-p">' + C.posSk(opt.slotPos && Cards.inPos(c, opt.slotPos) ? opt.slotPos : c.pos) + '</div>' +
-    (size === 'xs' ? '' : '<div class="fc-side">' + U.flag(c.nat, 'fc-flag') + U.leagueBadge(c.league, 'fc-lgb') + U.clubBadge(c.club, 'fc-crest') + '</div>') +
+    '<div class="fc-bg"></div><div class="fc-frame"></div><div class="fc-shine"></div>' +
     UI.face(c) +
-    (edLabel && size !== 'xs' ? '<div class="fc-ed">' + edLabel + '</div>' : '') +
-    '<div class="fc-name">' + U.esc(c.n) + '</div>' + stats + chem + oop + ut +
+    '<div class="fc-r">' + c.r + '</div><div class="fc-p">' + C.posSk(opt.slotPos && Cards.inPos(c, opt.slotPos) ? opt.slotPos : c.pos) + '</div>' +
+    (size === 'xs' ? '' : '<div class="fc-side">' + U.flag(c.nat, 'fc-flag') + (size === 's' ? '' : U.leagueBadge(c.league, 'fc-lgb')) + U.clubBadge(c.club, 'fc-crest') + '</div>') +
+    (edLabel && size !== 'xs' && size !== 's' ? '<div class="fc-ed">' + edLabel + '</div>' : '') +
+    (size === 'xs' ? '' : '<div class="fc-name">' + U.esc(c.n) + '</div>') + stats + chem + oop + ut +
     '</div>';
 };
 UI.coin = '<i class="ico-coin"></i>';
@@ -51,7 +50,8 @@ UI.cost = function (c, fp) {
   return s || 'Zadarmo';
 };
 UI.packArt = function (art, label, sz) {
-  return '<div class="pack pk-' + art + ' ' + (sz || '') + '"><div class="pk-glow"></div><div class="pk-band"></div><div class="pk-logo">F27</div>' + (label ? '<div class="pk-lbl">' + U.esc(label) + '</div>' : '') + '</div>';
+  return '<div class="pack pk-' + art + ' ' + (sz || '') + '"><div class="pk-foil"></div><div class="pk-crimp t"></div><div class="pk-crimp b"></div>' +
+    '<div class="pk-emblem"><b>27</b><span>FOOTBALL</span></div>' + (label ? '<div class="pk-lbl">' + U.esc(label) + '</div>' : '') + '<div class="pk-sheen"></div></div>';
 };
 UI.bar = function (v, max, cls) { return '<div class="bar ' + (cls || '') + '"><i style="width:' + U.clamp((v / Math.max(1, max)) * 100, 0, 100) + '%"></i></div>'; };
 UI.cd = function (ts, prefix) { return '<span class="cd" data-cd="' + ts + '" data-pre="' + U.esc(prefix || '') + '">' + U.esc(prefix || '') + U.time(ts - Date.now()) + '</span>'; };
@@ -61,13 +61,13 @@ UI.rewText = function (rew) {
   const p = [];
   if (rew.coins) p.push(UI.coin + U.fmt(rew.coins));
   if (rew.fp) p.push(UI.fpIco + U.fmt(rew.fp));
-  if (rew.pack) [].concat(rew.pack).forEach(k => p.push('📦 ' + U.esc((C.allPacks()[k] || {}).n || k)));
-  if (rew.item) { const c = Cards.get(rew.item); if (c) p.push('🃏 ' + U.esc(c.n)); }
+  if (rew.pack) [].concat(rew.pack).forEach(k => p.push(U.ico('pack', 'i-in') + U.esc((C.allPacks()[k] || {}).n || k)));
+  if (rew.item) { const c = Cards.get(rew.item); if (c) p.push(U.ico('cards', 'i-in') + U.esc(c.n)); }
   if (rew.xp) p.push(rew.xp + ' XP');
   return p.join(' · ');
 };
 UI.locked = function (f) {
-  return '<div class="locked-box"><div class="lock-ico">🔒</div><h3>' + C.FEATURE_NAMES[f] + '</h3><p>Odomkne sa na <b>úrovni ' + C.featureLevel(f) + '</b>. Hraj zápasy a plň ciele – prvé úrovne idú rýchlo.</p><button class="btn" data-act="go" data-r="levels">Úrovne sezóny</button></div>';
+  return '<div class="locked-box"><div class="lock-ico">' + U.ico('lock') + '</div><h3>' + C.FEATURE_NAMES[f] + '</h3><p>Odomkne sa na <b>úrovni ' + C.featureLevel(f) + '</b>. Hraj zápasy a plň ciele – prvé úrovne idú rýchlo.</p><button class="btn" data-act="go" data-r="levels">Úrovne sezóny</button></div>';
 };
 
 /* ---------- toast a modály ---------- */
@@ -116,7 +116,7 @@ UI.popNav = function (n) {
 window.addEventListener('popstate', () => {
   if (UI._skipPop > 0) { UI._skipPop--; if (!UI._skipPop) { const n = UI._pendingPush; UI._pendingPush = 0; for (let i = 0; i < n; i++) UI.pushNav('s'); } return; }
   UI.navDepth = Math.max(0, UI.navDepth - 1);
-  if (U.$('.pack-ov')) { UI.pushNav('o'); return; }
+  if (U.$('.pack-ov')) { if (UI._packBack) UI._packBack(); return; }
   if (UI.modalStack.length) { UI._removeTop(); return; }
   if (S.st && S.st.match && !S.st.match.applied) { UI.pushNav('x'); return; }
   UI.back(true);
@@ -206,19 +206,19 @@ UI.screens.home = function () {
   const evoActive = Object.values(S.st.items).filter(it => it.evo && !it.evo.done).length;
   const sold = S.st.tl.filter(l => l.st === 'sold').length;
   return '<div class="pad">' +
-    (S.st.unassigned.length ? '<div class="alert" data-act="go" data-r="unassigned">📥 Máš <b>' + S.st.unassigned.length + '</b> nepriradených predmetov. Ťukni a vyrieš ich.</div>' : '') +
-    (S.st.packs.length ? '<div class="alert gold" data-act="go" data-r="mypacks">📦 Máš <b>' + S.st.packs.length + '</b> neotvorených balíčkov.</div>' : '') +
+    (S.st.unassigned.length ? '<div class="alert" data-act="go" data-r="unassigned">' + U.ico('inbox') + ' Máš <b>' + S.st.unassigned.length + '</b> nepriradených predmetov. Ťukni a vyrieš ich.</div>' : '') +
+    (S.st.packs.length ? '<div class="alert gold" data-act="go" data-r="mypacks">' + U.ico('pack') + ' Máš <b>' + S.st.packs.length + '</b> neotvorených balíčkov.</div>' : '') +
     '<div class="promo-hero ' + 'pr-' + C.EDITIONS[ed].theme + '" data-act="go" data-r="store">' +
       '<div class="ph-top"><span class="tag live">● LIVE</span><span class="ph-cd">Nové promo za ' + UI.cd(Promo.nextAt()) + '</span></div>' +
       '<h2>' + C.EDITIONS[ed].n + '</h2><p>' + team.length + ' nových kariet v balíčkoch a výzvach</p>' +
       '<div class="ph-cards">' + team.slice(0, 4).map(c => UI.card(c, 's', { attrs: ' data-act="cardInfo" data-k="' + c.k + '"' })).join('') + '</div></div>' +
     '<div class="grid2">' +
-      '<div class="tile big" data-act="go" data-r="obj"><h4>Ciele</h4>' + (ob ? '<span class="pill hot">' + ob + ' na vyzdvihnutie</span>' : '<span class="muted">Denné, týždenné, začiatok</span>') + '<div class="tile-ico">🎯</div></div>' +
-      '<div class="tile big" data-act="go" data-r="sbc"><h4>Výzvy (SBC)</h4><span class="muted">Hráčske, upgrady, výmeny</span><div class="tile-ico">🧩</div></div>' +
+      '<div class="tile big" data-act="go" data-r="obj"><h4>Ciele</h4>' + (ob ? '<span class="pill hot">' + ob + ' na vyzdvihnutie</span>' : '<span class="muted">Denné, týždenné, začiatok</span>') + '<div class="tile-ico">' + U.ico('target') + '</div></div>' +
+      '<div class="tile big" data-act="go" data-r="sbc"><h4>Výzvy (SBC)</h4><span class="muted">Hráčske, upgrady, výmeny</span><div class="tile-ico">' + U.ico('puzzle') + '</div></div>' +
       '<div class="tile totw-tile" data-act="showTotw"><h4>Tím týždňa</h4><span class="muted">Nový za ' + UI.cd(Promo.nextAt()) + '</span><div class="mini-row">' + totw.slice(0, 3).map(c => UI.card(c, 'xs')).join('') + '</div></div>' +
-      '<div class="tile" data-act="go" data-r="evo"><h4>Evolúcie</h4><span class="muted">' + (S.unlocked('evo') ? (evoActive ? evoActive + ' aktívne' : 'Vylepši svoje karty') : '🔒 Úroveň ' + C.featureLevel('evo')) + '</span><div class="tile-ico">🧬</div></div>' +
-      '<div class="tile" data-act="go" data-r="tl"><h4>Prestupová listina</h4><span class="muted">' + S.st.tl.length + ' predmetov' + (sold ? ' · <b class="ok">' + sold + ' predané</b>' : '') + '</span><div class="tile-ico">🔁</div></div>' +
-      '<div class="tile" data-act="go" data-r="gallery"><h4>FUT Galéria</h4><span class="muted">' + (S.unlocked('gallery') ? 'Úroveň ' + Gallery.level() + ' · ' + S.st.gallery.tokens + ' žetónov' : '🔒 Úroveň ' + C.featureLevel('gallery')) + '</span><div class="tile-ico">🖼️</div></div>' +
+      '<div class="tile" data-act="go" data-r="evo"><h4>Evolúcie</h4><span class="muted">' + (S.unlocked('evo') ? (evoActive ? evoActive + ' aktívne' : 'Vylepši svoje karty') : '' + U.ico('lock') + ' Úroveň ' + C.featureLevel('evo')) + '</span><div class="tile-ico">' + U.ico('evo') + '</div></div>' +
+      '<div class="tile" data-act="go" data-r="tl"><h4>Prestupová listina</h4><span class="muted">' + S.st.tl.length + ' predmetov' + (sold ? ' · <b class="ok">' + sold + ' predané</b>' : '') + '</span><div class="tile-ico">' + U.ico('transfers') + '</div></div>' +
+      '<div class="tile" data-act="go" data-r="gallery"><h4>FUT Galéria</h4><span class="muted">' + (S.unlocked('gallery') ? 'Úroveň ' + Gallery.level() + ' · ' + S.st.gallery.tokens + ' žetónov' : '' + U.ico('lock') + ' Úroveň ' + C.featureLevel('gallery')) + '</span><div class="tile-ico">' + U.ico('gallery') + '</div></div>' +
     '</div>' +
     '<div class="tile wide" data-act="go" data-r="levels"><div class="row between"><h4>Úroveň sezóny ' + S.st.lvl + '</h4><span class="muted">' + S.st.xp + ' / ' + need + ' XP</span></div>' + UI.bar(S.st.xp, need, 'xp') +
       '<span class="muted small">' + (S.st.lvl < C.LEVEL_REWARD_MAX ? 'Ďalšia odmena: ' + (UI.rewText(C.levelReward(S.st.lvl + 1)) || '–') : 'Úrovne navyše – bez odmien') + '</span></div>' +
@@ -249,36 +249,44 @@ UI.cardDetail = function (ref, ctx) {
   let actions = '';
   if (it) {
     const loc = it.l;
+    const tl = S.st.tl.find(x => x.u === it.u);
     if (loc === 'unassigned' || loc === 'storage') actions += '<button class="btn" data-act="itemClub" data-u="' + it.u + '">Poslať do klubu</button>';
     if (it.t && loc !== 'tl') actions += '<button class="btn" data-act="itemList" data-u="' + it.u + '">Na prestupový trh</button>';
-    if (loc === 'tl') { const l = S.st.tl.find(x => x.u === it.u); if (l && l.st !== 'sold') actions += '<button class="btn" data-act="itemList" data-u="' + it.u + '">' + (l.st === 'active' ? 'Zmeniť ponuku' : 'Znovu na trh') + '</button><button class="btn ghost" data-act="itemUnlist" data-u="' + it.u + '">Stiahnuť do klubu</button>'; }
+    if (loc === 'tl' && tl && tl.st !== 'sold') actions += '<button class="btn" data-act="itemList" data-u="' + it.u + '">' + (tl.st === 'active' ? 'Zmeniť ponuku' : 'Znovu na trh') + '</button><button class="btn ghost" data-act="itemUnlist" data-u="' + it.u + '">Stiahnuť do klubu</button>';
     if (!it.t && loc === 'unassigned') actions += '<button class="btn ghost" data-act="itemStorage" data-u="' + it.u + '">Do úložiska SBC</button>';
-    if (loc === 'club' || loc === 'unassigned') actions += '<button class="btn ghost" data-act="itemPos" data-u="' + it.u + '">Pozícia</button><button class="btn ghost" data-act="itemCS" data-u="' + it.u + '">Štýl chémie' + (c.cs ? ': ' + C.CHEM_STYLES[c.cs].n : '') + '</button>';
     if (loc === 'club' && !S.inActiveSquad(it.u)) actions += '<button class="btn ghost" data-act="itemToSquad" data-u="' + it.u + '">Do zostavy</button>';
-    if (loc !== 'tl' || (S.st.tl.find(x => x.u === it.u) || {}).st !== 'active') actions += '<button class="btn danger" data-act="itemQS" data-u="' + it.u + '">Rýchly predaj ' + UI.coin + U.fmt(qs) + '</button>';
+    if (loc === 'club' || loc === 'unassigned') actions += '<button class="btn ghost" data-act="itemPos" data-u="' + it.u + '">Pozícia</button><button class="btn ghost" data-act="itemCS" data-u="' + it.u + '">Štýl chémie' + (c.cs ? ': ' + C.CHEM_STYLES[c.cs].n : '') + '</button>';
+    if (!tl || tl.st !== 'active') actions += '<button class="btn danger" data-act="itemQS" data-u="' + it.u + '">Rýchly predaj ' + UI.coin + U.fmt(qs) + '</button>';
   }
-  const evoInfo = it && it.evo ? '<div class="note">🧬 Evolúcia: ' + U.esc((C.EVOS.find(e => e.id === it.evo.id) || {}).n || '') + (it.evo.done ? ' – dokončená' : ' – úroveň ' + (it.evo.lvl + 1)) + '</div>' : '';
-  const html = '<div class="cd-wrap"><div class="cd-card">' + UI.card(c, 'l', { untr: it && !it.t }) + '</div>' +
-    '<div class="cd-info"><h2>' + U.esc(c.fn || c.n) + '</h2>' +
-    '<div class="cd-tags"><span class="tag ' + Cards.tierClass(c) + '-tag">' + Cards.edName(c) + '</span>' + (it ? '<span class="tag">' + (it.t ? 'Obchodovateľná' : 'Neobchodovateľná') + '</span>' : '') + '</div>' +
-    '<table class="kv">' +
+  const evoInfo = it && it.evo ? '<div class="note">Evolúcia: ' + U.esc((C.EVOS.find(e => e.id === it.evo.id) || {}).n || '') + (it.evo.done ? ' – dokončená' : ' – úroveň ' + (it.evo.lvl + 1)) + '</div>' : '';
+  const info = '<table class="kv">' +
       '<tr><td>Klub</td><td>' + U.clubBadge(c.club, 'crest-sm') + ' ' + U.esc(c.club) + '</td></tr>' +
       '<tr><td>Liga</td><td>' + U.leagueBadge(c.league) + ' ' + U.esc(c.league) + '</td></tr>' +
       '<tr><td>Národnosť</td><td>' + U.flag(c.nat) + ' ' + U.esc(U.nationName(c.nat)) + '</td></tr>' +
       '<tr><td>Pozície</td><td>' + Cards.positions(c).map(C.posSk).join(', ') + '</td></tr>' +
       '<tr><td>Vek</td><td>' + c.age + ' rokov</td></tr>' +
-      '<tr><td>Noha / Slabšia</td><td>' + (c.ft ? 'Ľavá' : 'Pravá') + ' · ' + '★'.repeat(c.wf) + '</td></tr>' +
-      '<tr><td>Skill moves</td><td>' + '★'.repeat(c.sm) + '</td></tr>' +
+      '<tr><td>Silnejšia noha</td><td>' + (c.ft ? 'Ľavá' : 'Pravá') + '</td></tr>' +
+      '<tr><td>Slabšia noha</td><td class="gold">' + '★'.repeat(c.wf) + '</td></tr>' +
+      '<tr><td>Skill moves</td><td class="gold">' + '★'.repeat(c.sm) + '</td></tr>' +
       '<tr><td>Pohlavie</td><td>' + (c.g ? 'Ženy' : 'Muži') + '</td></tr>' +
-    '</table>' + evoInfo + '</div></div>' +
-    (c.ps.length ? '<h4>PlayStyles</h4><div class="ps-list">' + c.ps.map(p => '<span class="ps ' + (p.plus ? 'plus' : '') + '">' + U.esc(C.PLAYSTYLE_SK[p.n] || p.n) + (p.plus ? '+' : '') + '</span>').join('') + '</div>' : '') +
-    '<h4>Atribúty</h4><div class="attrs">' + groups.map((g, gi) => '<div class="ag"><div class="ag-h"><span>' + g[0] + '</span><b>' + (gk && gi === 1 ? '' : c.f[gi]) + '</b></div>' +
-      g[1].map(([ai, nm]) => '<div class="ar"><span>' + nm + '</span><b class="v' + Math.floor(c.a[ai] / 10) + '">' + c.a[ai] + '</b></div>').join('') + '</div>').join('') + '</div>' +
-    '<h4>Cena na trhu</h4><div class="price-box"><div class="row between"><div><span class="muted small">Aktuálne</span><div class="pv">' + UI.coin + U.fmt(mv) + '</div></div>' +
-      '<div><span class="muted small">Najčastejšie</span><div class="pv">' + U.fmt(ph.common) + '</div></div><div><span class="muted small">Najnižšie</span><div class="pv lo">' + U.fmt(ph.min) + '</div></div><div><span class="muted small">Najvyššie</span><div class="pv hi">' + U.fmt(ph.max) + '</div></div></div>' +
-      '<svg class="chart" viewBox="0 0 300 100" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><div class="muted small">Posledných 12 hodín · rýchly predaj: ' + U.fmt(qs) + '</div></div>' +
+    '</table>' + evoInfo +
+    (c.ps.length ? '<h4>PlayStyles</h4><div class="ps-list">' + c.ps.map(p => '<span class="ps ' + (p.plus ? 'plus' : '') + '">' + U.esc(C.PLAYSTYLE_SK[p.n] || p.n) + (p.plus ? '+' : '') + '</span>').join('') + '</div>' : '');
+  const attrs = '<div class="attrs">' + groups.map((g, gi) => '<div class="ag"><div class="ag-h"><span>' + g[0] + '</span><b>' + (gk && gi === 1 ? '' : c.f[gi]) + '</b></div>' +
+      g[1].map(([ai, nm]) => '<div class="ar"><span>' + nm + '</span><i class="ab"><i style="width:' + c.a[ai] + '%" class="v' + Math.floor(c.a[ai] / 10) + 'b"></i></i><b class="v' + Math.floor(c.a[ai] / 10) + '">' + c.a[ai] + '</b></div>').join('') + '</div>').join('') + '</div>';
+  const price = '<div class="price-box"><div class="pgrid"><div><span>Aktuálne</span><div class="pv">' + UI.coin + U.fmt(mv) + '</div></div>' +
+      '<div><span>Najčastejšie</span><div class="pv">' + U.fmt(ph.common) + '</div></div><div><span>Najnižšie</span><div class="pv lo">' + U.fmt(ph.min) + '</div></div><div><span>Najvyššie</span><div class="pv hi">' + U.fmt(ph.max) + '</div></div></div>' +
+      '<svg class="chart" viewBox="0 0 300 100" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div class="muted small">Posledných 12 hodín · rýchly predaj: ' + U.fmt(qs) + '</div></div>';
+  const html = '<div class="cd-top"><div class="cd-card">' + UI.card(c, 'l', { untr: it && !it.t }) + '</div>' +
+    '<h2 class="cd-name">' + U.esc(c.fn || c.n) + '</h2><div class="cd-tags"><span class="tag ' + Cards.tierClass(c) + '-tag">' + Cards.edName(c) + '</span>' + (it ? '<span class="tag">' + (it.t ? 'Obchodovateľná' : 'Neobchodovateľná') + '</span>' : '') + '<span class="tag">' + UI.coin + U.fmtShort(mv) + '</span></div></div>' +
+    '<div class="dtabs"><button class="on" data-act="dtab" data-t="0">Prehľad</button><button data-act="dtab" data-t="1">Atribúty</button><button data-act="dtab" data-t="2">Cena</button></div>' +
+    '<div class="dpanel on">' + info + '</div><div class="dpanel">' + attrs + '</div><div class="dpanel">' + price + '</div>' +
     (actions ? '<div class="actions">' + actions + '</div>' : '') + '<button class="btn ghost wide" data-act="mclose" style="margin-top:12px">Zavrieť</button>';
   UI.modal(html, { cls: 'full detail' });
+};
+A.dtab = function (d, el) {
+  const box = el.closest('.modal-in');
+  U.$$('.dtabs button', box).forEach((b, i) => b.classList.toggle('on', i === +d.t));
+  U.$$('.dpanel', box).forEach((p, i) => p.classList.toggle('on', i === +d.t));
 };
 A.itemClub = function (d) {
   const ok = S.sendToClub(d.u);
@@ -355,14 +363,14 @@ UI.screens.store = function (tab) {
           '<button class="btn sm ghost" data-act="packOdds" data-k="' + k + '">i</button></div></div></div>';
       }).join('');
   } else if (tab === 'coins') {
-    body = '<p class="muted small">Simulovaný obchod – nič sa naozaj neplatí, mince sa pripíšu hneď.</p><div class="bundle-grid">' + C.COIN_BUNDLES.map(([n, pr]) => '<div class="bundle coins" data-act="buyBundle" data-t="c" data-n="' + n + '" data-p="' + pr + '"><div class="b-ico">🪙</div><b>' + U.fmt(n) + '</b><span>mincí</span><div class="b-price">' + pr + '</div></div>').join('') + '</div>';
+    body = '<p class="muted small">Simulovaný obchod – nič sa naozaj neplatí, mince sa pripíšu hneď.</p><div class="bundle-grid">' + C.COIN_BUNDLES.map(([n, pr]) => '<div class="bundle coins" data-act="buyBundle" data-t="c" data-n="' + n + '" data-p="' + pr + '"><div class="b-ico"><i class="ico-coin xl"></i></div><b>' + U.fmt(n) + '</b><span>mincí</span><div class="b-price">' + pr + '</div></div>').join('') + '</div>';
   } else if (tab === 'fp') {
-    body = '<p class="muted small">Simulovaný obchod – nič sa naozaj neplatí, FC Pointy sa pripíšu hneď.</p><div class="bundle-grid">' + C.FP_BUNDLES.map(([n, pr, bonus]) => '<div class="bundle fpb" data-act="buyBundle" data-t="fp" data-n="' + (n + bonus) + '" data-p="' + pr + '"><div class="b-ico">💎</div><b>' + U.fmt(n) + '</b>' + (bonus ? '<span class="bonus">+' + U.fmt(bonus) + ' bonus</span>' : '<span>FC Pointov</span>') + '<div class="b-price">' + pr + '</div></div>').join('') + '</div>';
+    body = '<p class="muted small">Simulovaný obchod – nič sa naozaj neplatí, FC Pointy sa pripíšu hneď.</p><div class="bundle-grid">' + C.FP_BUNDLES.map(([n, pr, bonus]) => '<div class="bundle fpb" data-act="buyBundle" data-t="fp" data-n="' + (n + bonus) + '" data-p="' + pr + '"><div class="b-ico"><i class="ico-fp xl"></i></div><b>' + U.fmt(n) + '</b>' + (bonus ? '<span class="bonus">+' + U.fmt(bonus) + ' bonus</span>' : '<span>FC Pointov</span>') + '<div class="b-price">' + pr + '</div></div>').join('') + '</div>';
   } else if (tab === 'items') {
-    body = Object.entries(C.CONSUMABLES).map(([k, v]) => '<div class="pack-row"><div class="cons-ico">' + (k === 'poschange' ? '↔' : '⚗') + '</div><div class="pr-info"><h4>' + v.n + ' <span class="muted small">(máš ' + (S.st.cons[k] || 0) + ')</span></h4><p class="muted small">' + v.d + '</p><div class="row gap"><button class="btn sm" data-act="buyCons" data-k="' + k + '" data-w="c">' + UI.coin + U.fmt(v.c) + '</button><button class="btn sm fp" data-act="buyCons" data-k="' + k + '" data-w="fp">' + UI.fpIco + v.fp + '</button></div></div></div>').join('');
+    body = Object.entries(C.CONSUMABLES).map(([k, v]) => '<div class="pack-row"><div class="cons-ico">' + (k === 'poschange' ? '' + U.ico('swap') + '' : '' + U.ico('flask') + '') + '</div><div class="pr-info"><h4>' + v.n + ' <span class="muted small">(máš ' + (S.st.cons[k] || 0) + ')</span></h4><p class="muted small">' + v.d + '</p><div class="row gap"><button class="btn sm" data-act="buyCons" data-k="' + k + '" data-w="c">' + UI.coin + U.fmt(v.c) + '</button><button class="btn sm fp" data-act="buyCons" data-k="' + k + '" data-w="fp">' + UI.fpIco + v.fp + '</button></div></div></div>').join('');
   }
   return '<div class="tabs">' + tabs.map(([k, n]) => '<button class="' + (k === tab ? 'on' : '') + '" data-act="go" data-r="store" data-a="' + k + '">' + n + '</button>').join('') + '</div>' +
-    '<div class="pad">' + (S.st.packs.length ? '<div class="alert gold" data-act="go" data-r="mypacks">📦 Moje balíčky: <b>' + S.st.packs.length + '</b> – ťukni a otvor</div>' : '') + body + '</div>';
+    '<div class="pad">' + (S.st.packs.length ? '<div class="alert gold" data-act="go" data-r="mypacks">' + U.ico('pack') + ' Moje balíčky: <b>' + S.st.packs.length + '</b> – ťukni a otvor</div>' : '') + body + '</div>';
 };
 A.packOdds = function (d) {
   const P = Packs.def(d.k);
@@ -380,7 +388,7 @@ A.buyPack = function (d) {
   UI.confirm('Kúpiť balíček', 'Naozaj chceš kúpiť „' + U.esc(P.n) + '“ za ' + (d.w === 'fp' ? U.fmt(P.fp) + ' FC Pointov' : U.fmt(P.c) + ' mincí') + '?', 'Kúpiť', () => {
     if (!S.spend(cost)) { UI.toast('Nedostatok ' + (d.w === 'fp' ? 'FC Pointov' : 'mincí') + '.', 'err'); return; }
     S.notify();
-    UI.openPack(d.k);
+    UI.openPack(d.k, 'Kúpené v obchode');
   });
 };
 A.buyBundle = function (d) {
@@ -403,71 +411,103 @@ A.openOwned = function (d) {
   if (i < 0) return;
   const p = S.st.packs.splice(i, 1)[0];
   S.notify();
-  UI.openPack(p.k);
+  UI.openPack(p.k, p.src);
 };
 
 /* =====================================================================
    OTVÁRANIE BALÍČKOV + WALKOUT
    ===================================================================== */
-UI.openPack = async function (key) {
+UI.openPack = async function (key, src) {
+  if (U.$('.pack-ov')) return;
   const P = Packs.def(key);
-  const res = Packs.open(key);
-  const ov = U.h('<div class="pack-ov"><div class="po-stage">' + UI.packArt(P.art, P.n, 'big') + '<div class="po-hint">Ťukni na balíček</div></div></div>');
+  const ctl = { skip: false, wake: null, phase: 'ready', done: false };
+  const wait = ms => new Promise(r => { if (ctl.skip) return r(); const t = setTimeout(r, ms); ctl.wake = () => { clearTimeout(t); r(); }; });
+  const ov = U.h('<div class="pack-ov"><div class="po-head"><span class="po-t">' + U.esc(P.n) + '</span><button class="po-x">' + U.ico('x') + '</button></div><div class="po-body"><div class="po-stage"></div></div><div class="po-foot"></div></div>');
   document.body.appendChild(ov);
-  await new Promise(r => { ov.addEventListener('click', r, { once: true }); });
+  const head = U.$('.po-x', ov), stage = U.$('.po-stage', ov), foot = U.$('.po-foot', ov);
+  UI.pushNav('o'); UI._packNav = true;
+  let resolveAct = null;
+  const close = () => {
+    if (ctl.done) return; ctl.done = true;
+    UI._packBack = null;
+    if (UI._packNav) { UI._packNav = false; UI.popNav(1); }
+    ov.classList.add('out'); setTimeout(() => ov.remove(), 250);
+  };
+  const setHead = (label, isSkip) => { head.innerHTML = isSkip ? '<span>Preskočiť</span>' + U.ico('chev') : U.ico('x'); head.classList.toggle('skip', !!isSkip); };
+  /* tlačidlo hore / gesto späť */
+  const headAction = () => {
+    if (ctl.phase === 'ready' || ctl.phase === 'pick') {
+      /* balíček sa neotvoril – odloží sa */
+      S.addPack(key, src || 'Odložené'); S.notify();
+      UI.toast('Balíček je uložený v Obchod → Moje balíčky.');
+      close(); UI.refresh();
+      if (resolveAct) resolveAct('cancel');
+    } else if (ctl.phase === 'anim') { ctl.skip = true; if (ctl.wake) ctl.wake(); }
+    else if (ctl.phase === 'result') { if (resolveAct) resolveAct('later'); }
+  };
+  head.addEventListener('click', e => { e.stopPropagation(); headAction(); });
+  UI._packBack = function () { UI._packNav = false; headAction(); if (!ctl.done) { UI.pushNav('o'); UI._packNav = true; } };
+
+  stage.innerHTML = '<div class="po-ready">' + UI.packArt(P.art, P.n, 'big float') + '<div class="po-hint">Ťukni na balíček</div></div>';
+  setHead('', false);
+  const go = await new Promise(r => { resolveAct = r; U.$('.po-ready', stage).addEventListener('click', () => r('open')); });
+  if (go !== 'open') return;
+  resolveAct = null;
+  const res = Packs.open(key);
   U.vibrate(30);
-  const stage = U.$('.po-stage', ov);
   if (res.pick) {
-    stage.classList.add('top');
+    ctl.phase = 'pick';
     stage.innerHTML = '<h2 class="po-title">Vyber si hráča</h2><div class="pick-row">' + res.opts.map(k => '<div class="pick-opt" data-k="' + k + '">' + UI.card(Cards.get(k), 'm') + '</div>').join('') + '</div><p class="muted center">Ťukni na kartu, ktorú si chceš nechať.</p>';
-    const chosen = await new Promise(r => { U.$$('.pick-opt', stage).forEach(el => el.addEventListener('click', () => r(el.dataset.k))); });
-    const best = Cards.get(chosen);
-    if (best.r >= 86 || best.special) await UI.walkout(ov, best);
+    const chosen = await new Promise(r => { resolveAct = r; U.$$('.pick-opt', stage).forEach(el => el.addEventListener('click', () => r(el.dataset.k))); });
+    if (chosen === 'cancel') return;
+    resolveAct = null;
     res.cards = [chosen]; res.extras = [];
-  } else {
-    const best = Packs.best(res.cards);
-    const color = best.legend ? 'icon' : best.special ? 'special' : best.r >= 86 ? 'walk' : best.tier;
-    stage.innerHTML = UI.packArt(P.art, '', 'big shake');
-    await U.sleep(900);
-    ov.classList.add('flash-' + color);
-    stage.innerHTML = '<div class="burst burst-' + color + '"></div>';
-    await U.sleep(900);
-    if (best.r >= 86 || best.special) await UI.walkout(ov, best);
   }
+  /* príjem kariet hneď – nič sa nestratí, ani pri zatvorení */
   const uids = Packs.receive(res);
-  ov.classList.remove('flash-gold', 'flash-silver', 'flash-bronze', 'flash-special', 'flash-icon', 'flash-walk');
-  const sorted = uids.slice().sort((a, b) => S.card(b).r - S.card(a).r);
-  stage.classList.add('top');
-  stage.innerHTML = '<h2 class="po-title">' + U.esc(P.n) + '</h2><div class="po-grid">' + sorted.map((u, i) => '<div class="po-card" style="animation-delay:' + (i * 60) + 'ms">' + UI.card(S.card(u), 'm', { untr: !S.item(u).t }) + (S.clubHasDup(S.item(u)) ? '<span class="dup">DUPLIKÁT</span>' : '') + '</div>').join('') + '</div>' +
-    (res.extras && res.extras.length ? '<p class="center">+ ' + res.extras.map(e => C.CONSUMABLES[e].n).join(', ') + '</p>' : '') +
-    '<div class="po-actions"><button class="btn" data-pa="club">Poslať nové do klubu</button><button class="btn ghost" data-pa="later">Vyriešiť neskôr</button></div>';
-  const act = await new Promise(r => U.$$('[data-pa]', stage).forEach(b => b.addEventListener('click', () => r(b.dataset.pa))));
+  const best = Packs.best(res.cards);
+  ctl.phase = 'anim'; setHead('', true);
+  if (!res.pick) {
+    const color = best.legend ? 'icon' : best.special ? 'special' : best.r >= 86 ? 'walk' : best.tier;
+    stage.innerHTML = '<div class="po-ready">' + UI.packArt(P.art, '', 'big shake') + '</div>';
+    await wait(900);
+    ov.classList.add('flash-' + color);
+    stage.innerHTML = '<div class="rays rays-' + color + '"></div><div class="burst burst-' + color + '"></div>';
+    await wait(1000);
+    if (best.r >= 86 || best.special) await UI.walkout(ov, best, wait);
+  } else if (best.r >= 86 || best.special) await UI.walkout(ov, best, wait);
+  /* výsledok */
+  ctl.phase = 'result'; setHead('', false);
+  ov.classList.remove('flash-gold', 'flash-silver', 'flash-bronze', 'flash-special', 'flash-icon', 'flash-walk', 'walkout');
+  const sorted = uids.filter(u => S.item(u)).sort((a, b) => S.card(b).r - S.card(a).r);
+  const top = sorted[0];
+  stage.innerHTML = '<div class="po-best">' + UI.card(S.card(top), 'l', { untr: !S.item(top).t }) + '<div class="po-bn">' + U.esc(S.card(top).fn || S.card(top).n) + '</div><div class="muted small">' + U.esc(Cards.edName(S.card(top))) + ' · ' + U.esc(S.card(top).club) + '</div></div>' +
+    (sorted.length > 1 ? '<div class="po-sub">Ďalšie predmety (' + (sorted.length - 1) + ')</div><div class="po-grid">' + sorted.slice(1).map((u, i) => '<div class="po-card" style="animation-delay:' + Math.min(i, 20) * 40 + 'ms">' + UI.card(S.card(u), 'm', { untr: !S.item(u).t }) + (S.clubHasDup(S.item(u)) ? '<span class="dup">DUPLIKÁT</span>' : '') + '</div>').join('') + '</div>' : '') +
+    (res.extras && res.extras.length ? '<p class="center">+ ' + res.extras.map(e => C.CONSUMABLES[e].n).join(', ') + '</p>' : '');
+  foot.innerHTML = '<button class="btn" data-pa="club">Nové do klubu</button><button class="btn ghost" data-pa="later">Vyriešiť neskôr</button>';
+  U.$('.po-body', ov).scrollTop = 0;
+  const act = await new Promise(r => { resolveAct = r; U.$$('[data-pa]', foot).forEach(b => b.addEventListener('click', () => r(b.dataset.pa))); });
   if (act === 'club') { let n = 0; for (const u of uids) if (S.item(u) && !S.clubHasDup(S.item(u))) { S.sendToClub(u); n++; } UI.toast(n + ' predmetov poslaných do klubu.'); }
-  ov.classList.add('out');
-  setTimeout(() => ov.remove(), 250);
+  close();
   S.notify();
   if (S.st.unassigned.length) UI.go('unassigned'); else UI.refresh();
 };
-UI.walkout = async function (ov, c) {
+UI.walkout = async function (ov, c, wait) {
+  wait = wait || U.sleep;
   const stage = U.$('.po-stage', ov);
   ov.classList.add('walkout');
   const col = U.clubColors(c.club);
-  stage.innerHTML = '<div class="wo wo-flag">' + U.flag(c.nat, 'wo-big-flag') + '</div>';
+  stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-flag">' + U.flag(c.nat, 'wo-big-flag') + '<div class="wo-cap">' + U.esc(U.nationName(c.nat)) + '</div></div>';
   U.vibrate(40);
-  await U.sleep(1300);
-  stage.innerHTML = '<div class="wo wo-pos"><b>' + C.posSk(c.pos) + '</b><span>' + U.leagueBadge(c.league, 'big') + '</span></div>';
-  await U.sleep(1200);
-  stage.innerHTML = '<div class="wo wo-club" style="--c1:' + col[0] + ';--c2:' + col[1] + '">' + U.clubBadge(c.club, 'crest-xl') + '<div class="wo-cn">' + U.esc(c.club) + '</div></div>';
-  await U.sleep(1300);
-  stage.innerHTML = '<div class="wo wo-card">' + UI.card(c, 'l') + '<div class="wo-name">' + U.esc(c.fn || c.n) + '</div></div>';
+  await wait(1300);
+  stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-pos"><b>' + C.posSk(c.pos) + '</b><span>' + U.leagueBadge(c.league, 'big') + '</span><div class="wo-cap">' + U.esc(c.league) + '</div></div>';
+  await wait(1200);
+  stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-club" style="--c1:' + col[0] + ';--c2:' + col[1] + '">' + U.clubBadge(c.club, 'crest-xl') + '<div class="wo-cap">' + U.esc(c.club) + '</div></div>';
+  await wait(1300);
+  stage.innerHTML = '<div class="rays rays-walk"></div><div class="wo wo-card">' + UI.card(c, 'l') + '<div class="wo-name">' + U.esc(c.fn || c.n) + '</div></div>';
   U.vibrate([30, 60, 30]);
-  await new Promise(r => { setTimeout(r, 1400); ov.addEventListener('click', r, { once: true }); });
-  ov.classList.remove('walkout');
+  await wait(1700);
 };
-
-/* =====================================================================
-   NEPRIRADENÉ, ÚLOŽISKO
-   ===================================================================== */
 UI.itemRow = function (u, extraBtns) {
   const c = S.card(u); const it = S.item(u);
   if (!c) return '';
@@ -478,7 +518,7 @@ UI.itemRow = function (u, extraBtns) {
 };
 UI.screens.unassigned = function () {
   const list = S.st.unassigned.filter(u => S.item(u));
-  if (!list.length) return '<div class="pad empty">Nič tu nie je. 👍</div>';
+  if (!list.length) return '<div class="pad empty">Nič tu nie je. </div>';
   const nw = list.filter(u => !S.clubHasDup(S.item(u)));
   const dupT = list.filter(u => S.clubHasDup(S.item(u)) && S.item(u).t);
   const dupU = list.filter(u => S.clubHasDup(S.item(u)) && !S.item(u).t);
@@ -512,12 +552,12 @@ UI.screens.club = function () {
   const n = S.clubItems().length;
   return '<div class="pad"><div class="club-hero"><div>' + U.clubBadge(S.st.name, 'crest-xl') + '</div><div><h2>' + U.esc(S.st.name) + '</h2><span class="muted">Úroveň ' + S.st.lvl + ' · ' + S.st.stats.wins + ' výhier</span></div></div>' +
     '<div class="grid2">' +
-    '<div class="tile big" data-act="go" data-r="players"><h4>Hráči</h4><span class="pill">' + n + ' predmetov</span><div class="tile-ico">👥</div></div>' +
-    '<div class="tile" data-act="go" data-r="cons"><h4>Spotrebné predmety</h4><span class="muted">' + ((S.st.cons.poschange || 0) + (S.st.cons.chemstyle || 0)) + ' ks</span><div class="tile-ico">⚗️</div></div>' +
-    '<div class="tile" data-act="go" data-r="storage"><h4>Úložisko SBC</h4><span class="muted">' + S.st.storage.length + '/' + C.STORAGE_MAX + '</span><div class="tile-ico">🗄️</div></div>' +
-    '<div class="tile" data-act="go" data-r="gallery"><h4>FUT Galéria</h4><span class="muted">' + Object.keys(S.st.owned).length + ' kariet v zbierke</span><div class="tile-ico">🖼️</div></div>' +
-    '<div class="tile" data-act="go" data-r="stats"><h4>Štatistiky</h4><span class="muted">' + S.st.stats.matches + ' zápasov</span><div class="tile-ico">📊</div></div>' +
-    '<div class="tile" data-act="go" data-r="settings"><h4>Nastavenia</h4><span class="muted">Save, záloha, meno</span><div class="tile-ico">⚙️</div></div>' +
+    '<div class="tile big" data-act="go" data-r="players"><h4>Hráči</h4><span class="pill">' + n + ' predmetov</span><div class="tile-ico">' + U.ico('users') + '</div></div>' +
+    '<div class="tile" data-act="go" data-r="cons"><h4>Spotrebné predmety</h4><span class="muted">' + ((S.st.cons.poschange || 0) + (S.st.cons.chemstyle || 0)) + ' ks</span><div class="tile-ico">' + U.ico('flask') + '</div></div>' +
+    '<div class="tile" data-act="go" data-r="storage"><h4>Úložisko SBC</h4><span class="muted">' + S.st.storage.length + '/' + C.STORAGE_MAX + '</span><div class="tile-ico">' + U.ico('box') + '</div></div>' +
+    '<div class="tile" data-act="go" data-r="gallery"><h4>FUT Galéria</h4><span class="muted">' + Object.keys(S.st.owned).length + ' kariet v zbierke</span><div class="tile-ico">' + U.ico('gallery') + '</div></div>' +
+    '<div class="tile" data-act="go" data-r="stats"><h4>Štatistiky</h4><span class="muted">' + S.st.stats.matches + ' zápasov</span><div class="tile-ico">' + U.ico('stats') + '</div></div>' +
+    '<div class="tile" data-act="go" data-r="settings"><h4>Nastavenia</h4><span class="muted">Save, záloha, meno</span><div class="tile-ico">' + U.ico('gear') + '</div></div>' +
     '</div></div>';
 };
 UI.clubFilter = { q: '', pos: '', tier: '', sort: 'rd', tr: '', ed: '', league: '' };
@@ -541,7 +581,7 @@ UI.screens.players = function () {
     (list.length > 300 ? '<p class="muted center">Zobrazených prvých 300 – použi filtre.</p>' : '') + '</div>';
 };
 UI.screens.cons = function () {
-  return '<div class="pad">' + Object.entries(C.CONSUMABLES).map(([k, v]) => '<div class="pack-row"><div class="cons-ico">' + (k === 'poschange' ? '↔' : '⚗') + '</div><div class="pr-info"><h4>' + v.n + ' × ' + (S.st.cons[k] || 0) + '</h4><p class="muted small">' + v.d + ' Použiješ v detaile karty.</p></div></div>').join('') +
+  return '<div class="pad">' + Object.entries(C.CONSUMABLES).map(([k, v]) => '<div class="pack-row"><div class="cons-ico">' + (k === 'poschange' ? '' + U.ico('swap') + '' : '' + U.ico('flask') + '') + '</div><div class="pr-info"><h4>' + v.n + ' × ' + (S.st.cons[k] || 0) + '</h4><p class="muted small">' + v.d + ' Použiješ v detaile karty.</p></div></div>').join('') +
     '<button class="btn wide" data-act="go" data-r="store" data-a="items">Kúpiť v obchode</button></div>';
 };
 UI.screens.stats = function () {

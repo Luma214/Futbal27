@@ -5,6 +5,10 @@
    TÍM
    ===================================================================== */
 UI.sel = null;
+UI.persp = function (x, y) { // perspektíva ihriska
+  const t = y / 100;
+  return [50 + (x - 50) * (0.74 + 0.26 * t), 5 + y * 0.88];
+};
 UI.screens.squad = function () {
   const sq = S.squad();
   if (!sq) return '<div class="pad empty">Nemáš tím.</div>';
@@ -13,21 +17,22 @@ UI.screens.squad = function () {
   const pitch = F.map(([pos, x, y], i) => {
     const c = sc.cards[i];
     const sel = UI.sel && UI.sel.t === 'xi' && UI.sel.i === i;
-    return '<div class="slot' + (sel ? ' sel' : '') + '" style="left:' + x + '%;top:' + y + '%" data-act="slotTap" data-t="xi" data-i="' + i + '">' +
+    const P = UI.persp(x, y);
+    return '<div class="slot' + (sel ? ' sel' : '') + '" style="left:' + P[0] + '%;top:' + P[1] + '%;z-index:' + Math.round(y) + '" data-act="slotTap" data-drag="xi" data-t="xi" data-i="' + i + '">' +
       (c ? UI.card(c, 's', { chem: sc.chem.per[i], oop: !sc.chem.inPos[i], slotPos: pos, untr: !S.item(sq.xi[i]).t }) : UI.card(null, 's')) +
       '<span class="slot-pos">' + C.posSk(pos) + '</span></div>';
   }).join('');
   const bench = sq.bench.map((u, i) => {
     const sel = UI.sel && UI.sel.t === 'bench' && UI.sel.i === i;
-    return '<div class="bslot' + (sel ? ' sel' : '') + '" data-act="slotTap" data-t="bench" data-i="' + i + '">' + (u && S.card(u) ? UI.card(S.card(u), 's') : UI.card(null, 's')) + '</div>';
+    return '<div class="bslot' + (sel ? ' sel' : '') + '" data-act="slotTap" data-drag="bench" data-t="bench" data-i="' + i + '">' + (u && S.card(u) ? UI.card(S.card(u), 's') : UI.card(null, 's')) + '</div>';
   }).join('');
   const selBar = UI.sel ? '<div class="sel-bar"><span>Vybraný hráč – ťukni na iné miesto pre výmenu</span><button class="btn sm" data-act="selDetail">Detail</button><button class="btn sm" data-act="selReplace">Nahradiť</button><button class="btn sm ghost" data-act="selRemove">Odstrániť</button><button class="btn sm ghost" data-act="selCancel">✕</button></div>' : '';
   return '<div class="sq-head"><div class="sq-name" data-act="go" data-r="squads">' + U.esc(sq.name) + ' ▾</div>' +
     '<div class="sq-info"><div><span>Formácia</span><b data-act="pickFormation">' + sq.f + ' ▾</b></div><div><span>Hodnotenie</span><b>' + UI.stars(Chem.stars(sc.tr)) + ' ' + sc.tr + '</b></div><div><span>Chémia</span><b class="' + (sc.chem.total >= 30 ? 'ok' : sc.chem.total < 20 ? 'bad' : '') + '">' + sc.chem.total + '/33</b></div></div>' +
     '<div class="row gap sq-btns"><button class="btn sm ghost" data-act="autoSquad">Generátor tímu</button>' +
     ['att', 'bal', 'def'].map(t => '<button class="btn sm ' + ((sq.tac || 'bal') === t ? '' : 'ghost') + '" data-act="setTac" data-t="' + t + '">' + ({ att: 'Útočná', bal: 'Vyrovnaná', def: 'Obranná' })[t] + '</button>').join('') + '</div></div>' +
-    '<div class="pitch"><div class="pitch-lines"></div>' + pitch + '</div>' + selBar +
-    '<div class="bench-h"><h4>Náhradníci</h4><span class="muted small">Ťukni na hráča, potom na miesto pre výmenu</span></div><div class="bench">' + bench + '</div><div style="height:20px"></div>';
+    '<div class="pitch3d"><div class="turf"><div class="pitch-lines"></div></div>' + pitch + '</div>' + selBar +
+    '<div class="bench-h"><h4>Náhradníci</h4><span class="muted small">Potiahni hráča prstom alebo ťukni a vyber miesto</span></div><div class="bench">' + bench + '</div><div style="height:20px"></div>';
 };
 A.slotTap = function (d) {
   const sq = S.squad();
@@ -42,6 +47,54 @@ A.slotTap = function (d) {
   const tmp = a1[UI.sel.i]; a1[UI.sel.i] = arr[i]; arr[i] = tmp;
   UI.sel = null; S.notify(); Obj.ev('squad_save', 1); UI.refresh();
 };
+/* ťahanie hráčov prstom */
+(function () {
+  let drag = null;
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest('[data-drag]');
+    if (!el || UI.route !== 'squad') return;
+    drag = { el, x: e.clientX, y: e.clientY, t: Date.now(), on: false, bench: el.dataset.drag === 'bench' };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.hypot(dx, dy) < 10) return;
+      if (drag.bench && Math.abs(dx) > Math.abs(dy) && Date.now() - drag.t < 250) { drag = null; return; } // scroll lavičky
+      const sq = S.squad(); const arr = drag.el.dataset.t === 'xi' ? sq.xi : sq.bench;
+      if (!arr[+drag.el.dataset.i]) { drag = null; return; }
+      drag.on = true;
+      drag.ghost = drag.el.querySelector('.fc').cloneNode(true);
+      drag.ghost.classList.add('drag-ghost');
+      document.body.appendChild(drag.ghost);
+      drag.el.classList.add('dragging');
+    }
+    e.preventDefault();
+    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+    U.$$('.drop-hl').forEach(x => x.classList.remove('drop-hl'));
+    const over = document.elementFromPoint(e.clientX, e.clientY);
+    const tgt = over && over.closest('[data-drag]');
+    if (tgt && tgt !== drag.el) tgt.classList.add('drop-hl');
+  }, { passive: false });
+  const end = e => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (!d.on) return;
+    d.ghost.remove(); d.el.classList.remove('dragging');
+    U.$$('.drop-hl').forEach(x => x.classList.remove('drop-hl'));
+    UI._suppressClick = Date.now();
+    const over = document.elementFromPoint(e.clientX, e.clientY);
+    const tgt = over && over.closest('[data-drag]');
+    if (!tgt || tgt === d.el) return;
+    const sq = S.squad();
+    const a1 = d.el.dataset.t === 'xi' ? sq.xi : sq.bench, a2 = tgt.dataset.t === 'xi' ? sq.xi : sq.bench;
+    const i1 = +d.el.dataset.i, i2 = +tgt.dataset.i;
+    const tmp = a1[i1]; a1[i1] = a2[i2]; a2[i2] = tmp;
+    UI.sel = null; S.notify(); Obj.ev('squad_save', 1); UI.refresh(); U.vibrate(15);
+  };
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', () => { if (drag && drag.ghost) { drag.ghost.remove(); drag.el.classList.remove('dragging'); } drag = null; });
+})();
 A.selCancel = () => { UI.sel = null; UI.refresh(); };
 A.selDetail = function () { const sq = S.squad(); const u = (UI.sel.t === 'xi' ? sq.xi : sq.bench)[UI.sel.i]; UI.sel = null; UI.refresh(); if (u) UI.cardDetail({ u }); };
 A.selRemove = function () { const sq = S.squad(); (UI.sel.t === 'xi' ? sq.xi : sq.bench)[UI.sel.i] = null; UI.sel = null; S.notify(); UI.refresh(); };
@@ -92,10 +145,10 @@ UI.screens.transfers = function () {
   const sold = tl.filter(l => l.st === 'sold').length, act = tl.filter(l => l.st === 'active').length;
   const mk = S.unlocked('market');
   return '<div class="pad"><div class="grid2">' +
-    '<div class="tile big ' + (mk ? '' : 'lockedt') + '" data-act="go" data-r="market"><h4>Prestupový trh</h4><span class="muted">' + (mk ? 'Hľadaj hráčov podľa všetkého' : '🔒 Úroveň ' + C.featureLevel('market')) + '</span><div class="tile-ico">🔍</div></div>' +
-    '<div class="tile big" data-act="go" data-r="tl"><h4>Prestupová listina</h4><span class="muted">' + tl.length + '/' + C.TL_MAX + '</span><div class="row gap small"><span>Predáva sa: <b>' + act + '</b></span><span>Predané: <b class="ok">' + sold + '</b></span></div><div class="tile-ico">📋</div></div>' +
-    '<div class="tile" data-act="go" data-r="unassigned"><h4>Nepriradené</h4><span class="muted">' + S.st.unassigned.length + ' predmetov</span><div class="tile-ico">📥</div></div>' +
-    '<div class="tile" data-act="go" data-r="storage"><h4>Úložisko SBC</h4><span class="muted">' + S.st.storage.length + '/' + C.STORAGE_MAX + '</span><div class="tile-ico">🗄️</div></div>' +
+    '<div class="tile big ' + (mk ? '' : 'lockedt') + '" data-act="go" data-r="market"><h4>Prestupový trh</h4><span class="muted">' + (mk ? 'Hľadaj hráčov podľa všetkého' : '' + U.ico('lock') + ' Úroveň ' + C.featureLevel('market')) + '</span><div class="tile-ico">' + U.ico('search') + '</div></div>' +
+    '<div class="tile big" data-act="go" data-r="tl"><h4>Prestupová listina</h4><span class="muted">' + tl.length + '/' + C.TL_MAX + '</span><div class="row gap small"><span>Predáva sa: <b>' + act + '</b></span><span>Predané: <b class="ok">' + sold + '</b></span></div><div class="tile-ico">' + U.ico('list') + '</div></div>' +
+    '<div class="tile" data-act="go" data-r="unassigned"><h4>Nepriradené</h4><span class="muted">' + S.st.unassigned.length + ' predmetov</span><div class="tile-ico">' + U.ico('inbox') + '</div></div>' +
+    '<div class="tile" data-act="go" data-r="storage"><h4>Úložisko SBC</h4><span class="muted">' + S.st.storage.length + '/' + C.STORAGE_MAX + '</span><div class="tile-ico">' + U.ico('box') + '</div></div>' +
     '</div></div>';
 };
 UI.mf = { q: '', name: '', rare: '', pos: '', alt: '', league: '', nat: '', club: '', ed: '', g: '', minR: '', maxR: '', minP: '', maxP: '', ps: '', foot: '', sm: '', wf: '', maxAge: '', sort: 'ex' };
@@ -131,7 +184,7 @@ UI.screens.market = function () {
     '<input class="inp" type="number" placeholder="Cena od" value="' + U.esc(f.minP) + '" data-mf="minP"><input class="inp" type="number" placeholder="Cena do" value="' + U.esc(f.maxP) + '" data-mf="maxP">' +
     '<input class="inp" type="number" placeholder="Vek max." value="' + U.esc(f.maxAge) + '" data-mf="maxAge">' +
     sel('sort', [['ex', 'Končí najskôr'], ['pa', 'Cena ↑'], ['pd', 'Cena ↓'], ['rd', 'Rating ↓'], ['ra', 'Rating ↑']], 'Zoradenie') +
-    '</div><div class="row gap"><button class="btn ghost" data-act="mReset">Vymazať filtre</button><button class="btn wide" data-act="mSearch">🔍 Hľadať</button></div>' + res + '</div>';
+    '</div><div class="row gap"><button class="btn ghost" data-act="mReset">Vymazať filtre</button><button class="btn wide" data-act="mSearch">' + U.ico('search') + ' Hľadať</button></div>' + res + '</div>';
 };
 document.addEventListener('change', e => {
   const s = e.target.closest('[data-mf]');
@@ -161,7 +214,7 @@ UI.screens.tl = function () {
   const soldSum = sold.reduce((a, l) => a + (l.net || 0), 0);
   const row = l => { const c = S.card(l.u); if (!c) return ''; const info = l.st === 'sold' ? '<span class="ok">Predané za ' + U.fmt(l.price) + '</span>' : l.st === 'active' ? 'Kúpiť hneď ' + U.fmt(l.bin) + ' · končí ' + UI.cd(l.at + l.dur) : l.st === 'expired' ? '<span class="bad">Nepredané</span>' : 'Nezaradené na trh';
     return '<div class="irow" data-act="cardInfo" data-u="' + l.u + '">' + UI.card(c, 'xs') + '<div class="ir-main"><div class="ir-n">' + U.esc(c.n) + '</div><div class="ir-s small">' + info + '</div></div><div class="ir-r"><span class="chev">›</span></div></div>'; };
-  return '<div class="pad">' + (!S.unlocked('market') ? '<div class="note">🔒 Prestupový trh sa odomkne na úrovni ' + C.featureLevel('market') + '. Kartičky sem môžeš zatiaľ len odkladať.</div>' : '') +
+  return '<div class="pad">' + (!S.unlocked('market') ? '<div class="note">' + U.ico('lock') + ' Prestupový trh sa odomkne na úrovni ' + C.featureLevel('market') + '. Kartičky sem môžeš zatiaľ len odkladať.</div>' : '') +
     (sold.length ? '<div class="sec-h"><h4>Predané (' + sold.length + ')</h4><button class="btn sm" data-act="tlClear">Vyčistiť (' + UI.coin + U.fmt(soldSum) + ' už pripísané)</button></div>' + sold.map(row).join('') : '') +
     (act.length ? '<div class="sec-h"><h4>Predáva sa (' + act.length + ')</h4></div>' + act.map(row).join('') : '') +
     (rest.length ? '<div class="sec-h"><h4>Neaktívne (' + rest.length + ')</h4>' + (S.unlocked('market') ? '<button class="btn sm" data-act="tlRelist">Všetko znovu na trh</button>' : '') + '</div>' + rest.map(row).join('') : '') +
@@ -196,15 +249,15 @@ A.lstGo = function () {
    HRAŤ
    ===================================================================== */
 UI.screens.play = function () {
-  const t = (f, title, sub, ico, r) => '<div class="mode-tile ' + (S.unlocked(f) ? '' : 'lockedt') + '" data-act="go" data-r="' + r + '"><div class="mt-ico">' + ico + '</div><div><h4>' + title + '</h4><span class="muted small">' + (S.unlocked(f) ? sub : '🔒 Odomkne sa na úrovni ' + C.featureLevel(f)) + '</span></div><span class="chev">›</span></div>';
+  const t = (f, title, sub, ico, r) => '<div class="mode-tile ' + (S.unlocked(f) ? '' : 'lockedt') + '" data-act="go" data-r="' + r + '"><div class="mt-ico">' + ico + '</div><div><h4>' + title + '</h4><span class="muted small">' + (S.unlocked(f) ? sub : '' + U.ico('lock') + ' Odomkne sa na úrovni ' + C.featureLevel(f)) + '</span></div><span class="chev">›</span></div>';
   const rv = S.st.rivals;
   return '<div class="pad">' +
-    t('sb', 'Squad Battles', 'Proti AI tímom · ' + U.fmt(S.st.sb.pts) + ' bodov', '⚔️', 'sb') +
-    t('rivals', 'Divízie', C.DIVISIONS[rv.div].n + ' · ' + rv.pts + '/' + C.DIVISIONS[rv.div].need, '🏆', 'rivals') +
-    t('champs', 'Champions', S.st.champs.fin ? 'Finále: ' + S.st.champs.fin.wins + '/' + S.st.champs.fin.played : 'Kvalifikácia od Divízie 5', '👑', 'champs') +
-    t('draft', 'Draft', S.st.draft && S.st.draft.stage !== 'done' ? 'Prebieha – ' + S.st.draft.wins + ' výhier' : 'Poskladaj tím z výberu a vyhraj 4×', '🎴', 'draft') +
-    t('rush', 'Rush', '5 na 5 · ' + S.st.rush.pts + ' bodov', '⚡', 'rush') +
-    t('friendly', 'Priateľský zápas', 'Bez odmien – vyskúšaj tím', '🤝', 'friendly') +
+    t('sb', 'Squad Battles', 'Proti AI tímom · ' + U.fmt(S.st.sb.pts) + ' bodov', '' + U.ico('swords') + '', 'sb') +
+    t('rivals', 'Divízie', C.DIVISIONS[rv.div].n + ' · ' + rv.pts + '/' + C.DIVISIONS[rv.div].need, '' + U.ico('trophy') + '', 'rivals') +
+    t('champs', 'Champions', S.st.champs.fin ? 'Finále: ' + S.st.champs.fin.wins + '/' + S.st.champs.fin.played : 'Kvalifikácia od Divízie 5', '' + U.ico('crown') + '', 'champs') +
+    t('draft', 'Draft', S.st.draft && S.st.draft.stage !== 'done' ? 'Prebieha – ' + S.st.draft.wins + ' výhier' : 'Poskladaj tím z výberu a vyhraj 4×', '' + U.ico('cards') + '', 'draft') +
+    t('rush', 'Rush', '5 na 5 · ' + S.st.rush.pts + ' bodov', '' + U.ico('bolt') + '', 'rush') +
+    t('friendly', 'Priateľský zápas', 'Bez odmien – vyskúšaj tím', '' + U.ico('users') + '', 'friendly') +
     '<p class="muted small center">Každý zápas trvá 2 × 30 sekúnd a nedá sa preskočiť.</p></div>';
 };
 UI.teamLine = function (t, extra) {
@@ -364,7 +417,7 @@ UI.showMatch = function () {
   if (!ov) { ov = U.h('<div id="match"></div>'); document.body.appendChild(ov); }
   const hc = U.clubColors(m.home.club), ac = U.clubColors(m.away.club);
   ov.innerHTML = '<div class="mt-top" style="--h1:' + hc[0] + ';--a1:' + ac[0] + '"><div class="mt-team">' + U.clubBadge(m.home.club, 'crest-md') + '<b>' + U.esc(m.home.name) + '</b></div><div class="mt-score"><div id="mt-sc">0 : 0</div><div id="mt-min" class="mt-min">0\'</div></div><div class="mt-team">' + U.clubBadge(m.away.club, 'crest-md') + '<b>' + U.esc(m.away.name) + '</b></div></div>' +
-    '<div class="mt-mode">' + ({ sb: 'Squad Battles', rivals: 'Divízie', champsq: 'Champions – kvalifikácia', champs: 'Champions – finále', draft: 'Draft', rush: 'Rush 5 na 5', friendly: 'Priateľský zápas' })[m.mode] + '</div>' +
+    '<div class="mt-bar"><span class="mt-mode">' + ({ sb: 'Squad Battles', rivals: 'Divízie', champsq: 'Champions – kvalifikácia', champs: 'Champions – finále', draft: 'Draft', rush: 'Rush 5 na 5', friendly: 'Priateľský zápas' })[m.mode] + '</span><button class="mt-ff" id="mt-ff" data-act="forfeit">' + U.ico('flag') + 'Vzdať</button></div>' +
     '<div class="mt-pitch"><div class="ball" id="mt-ball"></div></div>' +
     '<div class="mt-stats" id="mt-stats"></div><div class="mt-feed" id="mt-feed"></div><div id="mt-end"></div>';
   ov.classList.add('in');
@@ -376,7 +429,7 @@ UI.showMatch = function () {
     const clk = Sim.clock(mm);
     const ev = Sim.visibleEvents(mm);
     const goals = ev.filter(e => e.type === 'goal');
-    const sc = goals.length ? goals[goals.length - 1].sc : [0, 0];
+    const sc = mm.forfeit ? mm.res.score : goals.length ? goals[goals.length - 1].sc : [0, 0];
     U.$('#mt-sc').textContent = sc[0] + ' : ' + sc[1];
     U.$('#mt-min').textContent = clk.phase === 'ht' ? 'Polčas' : clk.phase === 'ft' ? 'Koniec zápasu' : clk.min + '\'';
     const prog = clk.phase === 'ft' ? 1 : U.clamp(clk.mv / (mm.res.len + 6), 0, 1);
@@ -387,10 +440,10 @@ UI.showMatch = function () {
       const last = ev[ev.length - 1];
       if (last && last.type === 'goal' && UI._mtShown) { const ov2 = U.$('#match'); ov2.classList.remove('goal-flash'); void ov2.offsetWidth; ov2.classList.add('goal-flash'); U.vibrate(80); }
       UI._mtShown = ev.length;
-      U.$('#mt-feed').innerHTML = ev.slice().reverse().map(e => '<div class="fe fe-' + e.type + ' t' + e.t + '"><span class="fe-m">' + (e.m > (mm.res.len / 2) && e.h === 1 ? (mm.res.len / 2) + '+' + (e.m - mm.res.len / 2) : e.m > mm.res.len ? mm.res.len + '+' + (e.m - mm.res.len) : e.m) + '\'</span><span class="fe-i">' + ({ goal: '⚽', save: '🧤', miss: '↗', yellow: '🟨', red: '🟥' })[e.type] + '</span><span>' + U.esc(e.txt) + '</span></div>').join('');
+      U.$('#mt-feed').innerHTML = ev.slice().reverse().map(e => '<div class="fe fe-' + e.type + ' t' + e.t + '"><span class="fe-m">' + (e.m > (mm.res.len / 2) && e.h === 1 ? (mm.res.len / 2) + '+' + (e.m - mm.res.len / 2) : e.m > mm.res.len ? mm.res.len + '+' + (e.m - mm.res.len) : e.m) + '\'</span><span class="fe-i">' + ({ goal: U.ico('ball'), save: U.ico('save'), miss: U.ico('miss'), yellow: '<i class="ycard"></i>', red: '<i class="rcard"></i>', ff: U.ico('flag') })[e.type] + '</span><span>' + U.esc(e.txt) + '</span></div>').join('');
     }
     const ball = U.$('#mt-ball'); if (ball) { const t = Date.now() / 900; ball.style.left = (50 + Math.sin(t) * 35 + Math.sin(t * 2.3) * 8) + '%'; ball.style.top = (50 + Math.cos(t * 1.3) * 28) + '%'; }
-    if (clk.phase === 'ft') { clearInterval(UI._mt); UI.matchEnd(); }
+    if (clk.phase === 'ft') { clearInterval(UI._mt); const ff = U.$('#mt-ff'); if (ff) ff.remove(); UI.matchEnd(); }
   };
   tick();
   UI._mt = setInterval(tick, 250);
@@ -407,11 +460,26 @@ UI.matchEnd = function () {
   const rat = m.home.keys.map((k, i) => (k ? [Cards.get(k), res.ratings[0][i], res.pl[0][i]] : null)).filter(Boolean).sort((a, b) => b[1] - a[1]);
   U.$('#mt-end').innerHTML = '<div class="mt-res ' + (won ? 'win' : out.result === 'D' ? 'draw' : 'loss') + '"><h2>' + (won ? 'VÝHRA' : out.result === 'D' ? 'REMÍZA' : 'PREHRA') + '</h2>' + pens +
     (motmC ? '<div class="motm">Hráč zápasu: <b>' + U.esc(motmC.n) + '</b> (' + res.motm.v.toFixed(1) + ')</div>' : '') +
-    '<div class="rat-list">' + rat.map(([c, v, p]) => '<div class="rat"><span>' + U.esc(c.n) + (p.g ? ' ⚽' + (p.g > 1 ? '×' + p.g : '') : '') + (p.a ? ' 🅰' + (p.a > 1 ? '×' + p.a : '') : '') + '</span><b class="r' + Math.floor(v) + '">' + v.toFixed(1) + '</b></div>').join('') + '</div>' +
-    '<div class="rew-box">' + (out.coins ? '<div>' + UI.coin + ' +' + U.fmt(out.coins) + '</div>' : '') + (out.xp ? '<div>+' + out.xp + ' XP</div>' : '') + (out.rew || []).filter(x => !/mincí$/.test(x)).map(x => '<div>🎁 ' + U.esc(x) + '</div>').join('') + (out.notes || []).map(n => '<div class="note">' + U.esc(n) + '</div>').join('') + '</div>' +
+    '<div class="rat-list">' + rat.map(([c, v, p]) => '<div class="rat"><span>' + U.esc(c.n) + (p.g ? ' ' + U.ico('ball') + '' + (p.g > 1 ? '×' + p.g : '') : '') + (p.a ? ' A' + (p.a > 1 ? '×' + p.a : '') : '') + '</span><b class="r' + Math.floor(v) + '">' + v.toFixed(1) + '</b></div>').join('') + '</div>' +
+    '<div class="rew-box">' + (out.coins ? '<div>' + UI.coin + ' +' + U.fmt(out.coins) + '</div>' : '') + (out.xp ? '<div>+' + out.xp + ' XP</div>' : '') + (out.rew || []).filter(x => !/mincí$/.test(x)).map(x => '<div>' + U.ico('gift') + ' ' + U.esc(x) + '</div>').join('') + (out.notes || []).map(n => '<div class="note">' + U.esc(n) + '</div>').join('') + '</div>' +
     '<button class="btn wide big" data-act="matchClose">Pokračovať</button></div>';
   setTimeout(() => { const e = U.$('#mt-end'); if (e) e.scrollIntoView({ behavior: 'smooth' }); }, 100);
   UI.updateHeader();
+};
+A.forfeit = function () {
+  UI.confirm('Vzdať zápas?', 'Zápas sa započíta ako prehra 0 : 3.', 'Vzdať', () => {
+    const m = S.st.match;
+    if (!m || m.applied) return;
+    const clk = Sim.clock(m);
+    const vis = Sim.visibleEvents(m);
+    m.res.events = vis.concat([{ m: Math.max(1, Math.floor(clk.mv) || 1), h: clk.h > 1 ? 2 : 1, t: 1, type: 'ff', txt: 'Zápas skončil – vzdal si ho. Kontumácia 0 : 3.' }]);
+    m.res.score = [0, 3];
+    m.res.pl = m.res.pl.map(arr => arr.map(x => Object.assign({}, x, { g: 0, a: 0 })));
+    m.res.pens = null;
+    m.forfeit = true;
+    m.startAt = Date.now() - Sim.dur(m) - 50;
+    S.save();
+  });
 };
 A.matchClose = function () {
   const m = S.st.match;
@@ -434,12 +502,12 @@ UI.screens.sbc = function (tab) {
     const pr = S.st.sbc.prog[s.id] || [];
     const nDone = s.squads.filter((_, i) => pr[i]).length;
     const pc = s.player ? Cards.get(s.player) : null;
-    return '<div class="sbc-card ' + (!SBC.available(s) ? 'done' : '') + '" data-act="go" data-r="sbcd" data-a="' + s.id + '">' + (pc ? '<div class="sbc-pc">' + UI.card(pc, 's') + '</div>' : '<div class="sbc-ico">🧩</div>') +
+    return '<div class="sbc-card ' + (!SBC.available(s) ? 'done' : '') + '" data-act="go" data-r="sbcd" data-a="' + s.id + '">' + (pc ? '<div class="sbc-pc">' + UI.card(pc, 's') + '</div>' : '<div class="sbc-ico">' + U.ico('puzzle') + '</div>') +
       '<div class="sbc-m"><h4>' + U.esc(s.n) + (done && !s.rep ? ' ✓' : '') + '</h4><p class="muted small">' + U.esc(s.d) + '</p><div class="small">' + (s.squads.length > 1 ? 'Tímy: ' + nDone + '/' + s.squads.length + ' · ' : '') + 'Odmena: ' + UI.rewText(s.rew) + '</div>' +
       '<div class="muted small">' + (s.rep ? 'Opakovateľné' + (done ? ' · splnené ' + done + '×' : '') : 'Neopakovateľné') + (s.exp ? ' · končí ' + UI.cd(s.exp) : '') + '</div></div></div>';
   };
   let body;
-  if (tab === 'score') body = C.SBC_SCORE.map(s => '<div class="sbc-card" data-act="go" data-r="sbcd" data-a="' + s.id + '"><div class="sbc-ico">♻️</div><div class="sbc-m"><h4>' + U.esc(s.n) + '</h4><p class="muted small">' + U.esc(s.d) + '</p><div class="small">Odmena: ' + UI.rewText(s.rew) + '</div><div class="muted small">Opakovateľné · Zjednodušená výzva – stačí poslať predmety v hodnote skóre</div></div></div>').join('');
+  if (tab === 'score') body = C.SBC_SCORE.map(s => '<div class="sbc-card" data-act="go" data-r="sbcd" data-a="' + s.id + '"><div class="sbc-ico">' + U.ico('recycle') + '</div><div class="sbc-m"><h4>' + U.esc(s.n) + '</h4><p class="muted small">' + U.esc(s.d) + '</p><div class="small">Odmena: ' + UI.rewText(s.rew) + '</div><div class="muted small">Opakovateľné · Zjednodušená výzva – stačí poslať predmety v hodnote skóre</div></div></div>').join('');
   else body = all[tab].map(card).join('');
   return '<div class="tabs">' + tabs.map(([k, n]) => '<button class="' + (k === tab ? 'on' : '') + '" data-act="go" data-r="sbc" data-a="' + k + '">' + n + '</button>').join('') + '</div><div class="pad">' + (tab === 'players' ? '<p class="muted small">Nové hráčske výzvy prídu s ďalším promo za ' + UI.cd(Promo.nextAt()) + '.</p>' : '') + body + '</div>';
 };
@@ -490,7 +558,7 @@ A.sbcSubmit = function (d) {
     if (!r.ok) return UI.toast(r.msg, 'err');
     delete UI.sbcState[d.id];
     S.notify();
-    if (r.allDone) { UI.modal('<h2 class="center">Výzva splnená! 🎉</h2><p class="center">' + U.esc(r.got.join(', ')) + '</p><p class="muted center small">Balíčky nájdeš v Obchod → Moje balíčky.</p><button class="btn wide" data-act="mclose">Super</button>', { cls: 'sm' }); UI.go('sbc'); }
+    if (r.allDone) { UI.modal('<h2 class="center">Výzva splnená! </h2><p class="center">' + U.esc(r.got.join(', ')) + '</p><p class="muted center small">Balíčky nájdeš v Obchod → Moje balíčky.</p><button class="btn wide" data-act="mclose">Super</button>', { cls: 'sm' }); UI.go('sbc'); }
     else { UI.toast('Tím odoslaný. Pokračuj ďalším.', 'ok'); UI.refresh(); }
   });
 };
@@ -546,7 +614,7 @@ UI.screens.evo = function (tab) {
   const active = Object.values(S.st.items).filter(it => it.evo && !it.evo.done && it.l !== undefined);
   let body;
   if (tab === 'avail') {
-    body = C.EVOS.map(e => '<div class="evo-card"><div class="row between"><h4>🧬 ' + U.esc(e.n) + '</h4><span>' + UI.cost(e.cost.c, e.cost.fp) + '</span></div><p class="muted small">' + U.esc(e.d) + '</p>' +
+    body = C.EVOS.map(e => '<div class="evo-card"><div class="row between"><h4>' + U.ico('evo') + ' ' + U.esc(e.n) + '</h4><span>' + UI.cost(e.cost.c, e.cost.fp) + '</span></div><p class="muted small">' + U.esc(e.d) + '</p>' +
       '<div class="evo-lv">' + e.levels.map((L, i) => '<div class="lv"><b>Úroveň ' + (i + 1) + '</b>' + (L.choose ? '<span>Vetvenie: ' + L.choose.map(c => U.esc(c.n) + ' (+' + c.up.r + ' OVR)').join(' alebo ') + '</span>' : '<span>' + UI.evoTask(L.task) + ' → +' + (L.up.r || 0) + ' OVR</span>') + '</div>').join('') + '</div>' +
       '<button class="btn sm" data-act="evoPick" data-id="' + e.id + '">Vybrať hráča</button></div>').join('');
   } else {
@@ -618,7 +686,7 @@ UI.screens.levels = function () {
   const rows = [];
   for (let l = 2; l <= C.LEVEL_REWARD_MAX + 3; l++) {
     const rew = C.levelReward(l); const un = (C.UNLOCKS[l] || []).map(f => C.FEATURE_NAMES[f]);
-    rows.push('<div class="lvl-row ' + (S.st.lvl >= l ? 'done' : S.st.lvl + 1 === l ? 'next' : '') + '"><div class="lvl-n">' + l + '</div><div class="lvl-m">' + (un.length ? '<b class="unl">🔓 ' + un.join(', ') + '</b><br>' : '') + (rew ? UI.rewText(rew) : '<span class="muted">Úroveň navyše – bez odmeny</span>') + '</div><div class="lvl-x muted small">' + U.fmt(C.xpForLevel(l - 1)) + ' XP</div></div>');
+    rows.push('<div class="lvl-row ' + (S.st.lvl >= l ? 'done' : S.st.lvl + 1 === l ? 'next' : '') + '"><div class="lvl-n">' + l + '</div><div class="lvl-m">' + (un.length ? '<b class="unl">' + U.ico('lock') + ' ' + un.join(', ') + '</b><br>' : '') + (rew ? UI.rewText(rew) : '<span class="muted">Úroveň navyše – bez odmeny</span>') + '</div><div class="lvl-x muted small">' + U.fmt(C.xpForLevel(l - 1)) + ' XP</div></div>');
   }
   const need = C.xpForLevel(S.st.lvl);
   return '<div class="pad"><div class="mode-hero"><h3>Úroveň ' + S.st.lvl + '</h3>' + UI.bar(S.st.xp, need, 'xp') + '<p class="small">' + S.st.xp + '/' + need + ' XP do ďalšej úrovne</p><p class="muted small">Úrovne 1–10 idú rýchlo a odomykajú režimy. 11–40 idú pomaly s odmenami. Od 41 sú úrovne navyše bez odmien.</p></div>' + rows.join('') + '</div>';
@@ -656,6 +724,7 @@ UI.welcome = function () {
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
+  if (UI._suppressClick && Date.now() - UI._suppressClick < 400) { e.preventDefault(); return; }
   const fn = A[el.dataset.act];
   if (!fn) return;
   e.preventDefault();
@@ -665,18 +734,21 @@ document.addEventListener('click', e => {
 UI.tick = function () {
   if (!S.st || !S.st.started) return;
   const sold = Market.process();
-  for (const s of sold) UI.toast('💰 Predané: ' + U.esc(s.n) + ' za ' + U.fmt(s.price) + ' (+' + U.fmt(s.net) + ')', 'ok');
+  for (const s of sold) UI.toast('Predané: ' + U.esc(s.n) + ' za ' + U.fmt(s.price) + ' (+' + U.fmt(s.net) + ')', 'ok');
   Obj.refresh();
   const msgs = Modes.cycleCheck();
   for (const m of msgs) UI.toast(U.esc(m), 'ok');
   if (sold.length || msgs.length) { S.notify(); if (['tl', 'transfers', 'home'].includes(UI.route)) UI.refresh(); }
   U.$$('[data-cd]').forEach(el => { el.textContent = (el.dataset.pre || '') + U.time(+el.dataset.cd - Date.now()); });
   const p = Promo.period();
-  if (UI._lastP !== undefined && UI._lastP !== p) { UI.toast('🔥 Nové promo: ' + C.EDITIONS[Promo.edOf(p)].n + ' a nový Tím týždňa!', 'ok'); if (['home', 'store', 'sbc'].includes(UI.route)) UI.refresh(); }
+  if (UI._lastP !== undefined && UI._lastP !== p) { UI.toast('Nové promo: ' + C.EDITIONS[Promo.edOf(p)].n + ' a nový Tím týždňa!', 'ok'); if (['home', 'store', 'sbc'].includes(UI.route)) UI.refresh(); }
   UI._lastP = p;
   UI.updateHeader();
 };
 UI.init = async function () {
+  const navIco = { home: 'home', play: 'play', squad: 'shirt', transfers: 'transfers', store: 'store', club: 'club' };
+  U.$$('#nav button').forEach(b => { const i = b.querySelector('i'); if (i) i.outerHTML = U.ico(navIco[b.dataset.r]); });
+  U.$('#hdr-back').innerHTML = U.ico('back');
   const bar = U.$('#load-bar');
   try {
     await DB.load(p => { bar.style.width = (p * 100) + '%'; });

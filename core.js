@@ -12,7 +12,7 @@ const fixPos = p => (p === 'CF' ? 'ST' : p === 'LWB' ? 'LB' : p === 'RWB' ? 'RB'
 DB.tierOf = r => (r < 65 ? 'bronze' : r < 75 ? 'silver' : 'gold');
 
 DB.load = async function (onProgress) {
-  const res = await fetch('players.json');
+  const res = await fetch('players.json?v=fc27-20260912');
   if (!res.ok) throw new Error('Nepodarilo sa načítať databázu hráčov (' + res.status + ')');
   const j = await res.json();
   if (onProgress) onProgress(0.6);
