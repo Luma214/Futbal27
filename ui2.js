@@ -7,7 +7,7 @@
 UI.sel = null;
 UI.persp = function (x, y) { // perspektíva ihriska
   const t = y / 100;
-  return [50 + (x - 50) * (0.88 + 0.12 * t), -4 + y * 1.02];
+  return [50 + (x - 50) * (0.88 + 0.12 * t), -2 + y * 1.0];
 };
 UI.screens.squad = function () {
   const sq = S.squad();
@@ -458,9 +458,10 @@ UI.matchEnd = function () {
   const won = out.result === 'W' || (res.pens && res.pens[0] > res.pens[1]);
   const motmC = res.motm.t === 0 ? Cards.get(m.home.keys[res.motm.i]) : Cards.get(m.away.keys[res.motm.i]);
   const rat = m.home.keys.map((k, i) => (k ? [Cards.get(k), res.ratings[0][i], res.pl[0][i]] : null)).filter(Boolean).sort((a, b) => b[1] - a[1]);
-  U.$('#mt-end').innerHTML = '<div class="mt-res ' + (won ? 'win' : out.result === 'D' ? 'draw' : 'loss') + '"><h2>' + (won ? 'VÝHRA' : out.result === 'D' ? 'REMÍZA' : 'PREHRA') + '</h2>' + pens +
+  U.$('#mt-end').innerHTML = '<div class="mt-res ' + (won ? 'win' : out.result === 'D' ? 'draw' : 'loss') + '"><h2>' + (won ? 'VÝHRA' : out.result === 'D' ? 'REMÍZA' : 'PREHRA') + '</h2>' +
+    '<div class="mt-fs"><span>' + U.esc(m.home.name) + '</span><b>' + res.score[0] + ' : ' + res.score[1] + '</b><span>' + U.esc(m.away.name) + '</span></div>' + pens +
     (motmC ? '<div class="motm">Hráč zápasu: <b>' + U.esc(motmC.n) + '</b> (' + res.motm.v.toFixed(1) + ')</div>' : '') +
-    '<div class="rat-list">' + rat.map(([c, v, p]) => '<div class="rat"><span>' + U.esc(c.n) + (p.g ? ' ' + U.ico('ball') + '' + (p.g > 1 ? '×' + p.g : '') : '') + (p.a ? ' A' + (p.a > 1 ? '×' + p.a : '') : '') + '</span><b class="r' + Math.floor(v) + '">' + v.toFixed(1) + '</b></div>').join('') + '</div>' +
+    '<div class="rat-h">Známky – ' + U.esc(m.home.name) + '</div><div class="rat-list">' + rat.map(([c, v, p]) => '<div class="rat"><span>' + U.esc(c.n) + (p.g ? ' ' + U.ico('ball') + '' + (p.g > 1 ? '×' + p.g : '') : '') + (p.a ? ' A' + (p.a > 1 ? '×' + p.a : '') : '') + '</span><b class="r' + Math.floor(v) + '">' + v.toFixed(1) + '</b></div>').join('') + '</div>' +
     '<div class="rew-box">' + (out.coins ? '<div>' + UI.coin + ' +' + U.fmt(out.coins) + '</div>' : '') + (out.xp ? '<div>+' + out.xp + ' XP</div>' : '') + (out.rew || []).filter(x => !/mincí$/.test(x)).map(x => '<div>' + U.ico('gift') + ' ' + U.esc(x) + '</div>').join('') + (out.notes || []).map(n => '<div class="note">' + U.esc(n) + '</div>').join('') + '</div>' +
     '<button class="btn wide big" data-act="matchClose">Pokračovať</button></div>';
   setTimeout(() => { const e = U.$('#mt-end'); if (e) e.scrollIntoView({ behavior: 'smooth' }); }, 100);
@@ -661,7 +662,7 @@ UI.screens.gallery = function (tab, setId) {
     body = '<p>Žetóny: <b>' + g.tokens + '</b></p>' + C.GALLERY_STORE.map(s => '<div class="rew-row"><b>' + U.esc(s.n) + '</b><button class="btn sm" data-act="galBuy" data-id="' + s.id + '">' + s.cost + ' žetónov</button></div>').join('');
   } else {
     body = '<div class="gal-head"><div class="big-num">' + Gallery.level() + '</div><div><b>Úroveň galérie</b><div class="muted small">' + g.tokens + ' žetónov · skóre ' + g.score + '</div></div></div>' +
-      C.GALLERY_SETS.map(s => { const n = Gallery.setCards(s).length; return '<div class="rew-row" data-act="go" data-r="gallery" data-a="set|' + s.id + '"><b>' + U.esc(s.n) + '</b><span>' + Math.min(11, n) + '/11 ' + (g.grades[s.id] ? '<span class="grade g' + g.grades[s.id] + '">' + g.grades[s.id] + '</span>' : '') + ' ›</span></div>'; }).join('');
+      C.GALLERY_SETS.map(s => { const n = Gallery.setCards(s).length; return '<div class="rew-row" data-act="go" data-r="gallery" data-a="set|' + s.id + '"><b>' + U.esc(s.n) + '</b><span>' + (Gallery.isReady(s) ? '<span class="pill hot">Pripravené</span> ' : '') + Math.min(11, n) + '/11 ' + (g.grades[s.id] ? '<span class="grade g' + g.grades[s.id] + '">' + g.grades[s.id] + '</span>' : '') + ' ›</span></div>'; }).join('');
   }
   return '<div class="tabs">' + [['sets', 'Sady'], ['store', 'Obchod so žetónmi']].map(([k, n]) => '<button class="' + (k === tab || (tab === 'set' && k === 'sets') ? 'on' : '') + '" data-act="go" data-r="gallery" data-a="' + k + '">' + n + '</button>').join('') + '</div><div class="pad">' + body + '</div>';
 };

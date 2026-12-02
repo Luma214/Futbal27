@@ -1083,4 +1083,11 @@ Gallery.regrade = function (set) {
   Obj.ev('gallery_grade', 1);
   return { ok: true, g: gr.g, gain };
 };
+Gallery.isReady = function (set) {
+  const gr = Gallery.grade(Gallery.setCards(set)); if (!gr) return false;
+  const prev = S.st.gallery.grades[set.id];
+  const prevTok = prev ? (C.GALLERY_GRADES.find(x => x[0] === prev) || [0, 0, 0])[2] : 0;
+  return gr.tok > prevTok;
+};
+Gallery.readyCount = () => (S.unlocked('gallery') ? C.GALLERY_SETS.filter(Gallery.isReady).length : 0);
 Gallery.level = () => 1 + Math.floor(S.st.gallery.score / 100);

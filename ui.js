@@ -162,11 +162,17 @@ A.go = d => UI.go(d.r, d.a ? d.a.split('|') : []);
 A.back = () => UI.back();
 A.tab = d => { UI.closeAll(); if (UI.navDepth > 0) UI.popNav(UI.navDepth); UI.history = []; UI.go(d.r, [], true); };
 
+UI.fitTitle = function () {
+  const t = U.$('#hdr-title'); if (!t) return;
+  let fs = 21; t.style.fontSize = '';
+  while (t.scrollWidth > t.clientWidth + 1 && fs > 14) { fs -= 1; t.style.fontSize = fs + 'px'; }
+};
 UI.updateHeader = function () {
   if (!S.st) return;
-  U.$('#hdr-coins').textContent = U.fmt(S.st.coins);
-  U.$('#hdr-fp').textContent = U.fmt(S.st.fp);
+  U.$('#hdr-coins').textContent = U.fmtHdr(S.st.coins);
+  U.$('#hdr-fp').textContent = U.fmtHdr(S.st.fp);
   U.$('#hdr-lvl').textContent = S.st.lvl;
+  UI.fitTitle();
   const need = C.xpForLevel(S.st.lvl);
   U.$('#hdr-xp').style.width = U.clamp(S.st.xp / need * 100, 0, 100) + '%';
   const ob = Obj.claimable();
@@ -183,11 +189,13 @@ UI.render = function () {
   const isRoot = ['home', 'play', 'squad', 'transfers', 'store', 'club'].includes(UI.route);
   U.$('#hdr-back').style.visibility = isRoot ? 'hidden' : 'visible';
   U.$('#hdr-title').textContent = UI.titles[UI.route] || '';
+  U.$('#hdr-title').style.fontSize = '';
   let html;
   try { html = fn.apply(null, UI.args); } catch (e) { console.error(e); html = '<div class="pad"><p>Chyba obrazovky: ' + U.esc(e.message) + '</p></div>'; }
   const v = U.$('#view');
   v.innerHTML = '<div class="screen enter">' + html + '</div>';
   UI.updateHeader();
+  UI.fitTitle();
   if (UI.after) { const f = UI.after; UI.after = null; f(); }
 };
 UI.refresh = function () { const st = U.$('#view').scrollTop; UI.render(); U.$('#view').scrollTop = st; };
@@ -557,7 +565,7 @@ UI.screens.club = function () {
     '<div class="tile big" data-act="go" data-r="players"><h4>Hráči</h4><span class="pill">' + n + ' predmetov</span><div class="tile-ico">' + U.ico('users') + '</div></div>' +
     '<div class="tile" data-act="go" data-r="cons"><h4>Spotrebné predmety</h4><span class="muted">' + ((S.st.cons.poschange || 0) + (S.st.cons.chemstyle || 0)) + ' ks</span><div class="tile-ico">' + U.ico('flask') + '</div></div>' +
     '<div class="tile" data-act="go" data-r="storage"><h4>Úložisko SBC</h4><span class="muted">' + S.st.storage.length + '/' + C.STORAGE_MAX + '</span><div class="tile-ico">' + U.ico('box') + '</div></div>' +
-    '<div class="tile" data-act="go" data-r="gallery"><h4>FUT Galéria</h4><span class="muted">' + Object.keys(S.st.owned).length + ' kariet v zbierke</span><div class="tile-ico">' + U.ico('gallery') + '</div></div>' +
+    '<div class="tile" data-act="go" data-r="gallery"><h4>FUT Galéria</h4><span class="muted">' + (Gallery.readyCount() ? '<em class="hot-t">' + Gallery.readyCount() + ' sád na ohodnotenie</em>' : Object.keys(S.st.owned).length + ' kariet v zbierke') + '</span><div class="tile-ico">' + U.ico('gallery') + '</div></div>' +
     '<div class="tile" data-act="go" data-r="stats"><h4>Štatistiky</h4><span class="muted">' + S.st.stats.matches + ' zápasov</span><div class="tile-ico">' + U.ico('stats') + '</div></div>' +
     '<div class="tile" data-act="go" data-r="settings"><h4>Nastavenia</h4><span class="muted">Save, záloha, meno</span><div class="tile-ico">' + U.ico('gear') + '</div></div>' +
     '</div></div>';

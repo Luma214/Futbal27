@@ -604,4 +604,11 @@ h2 { font-size: 26px; } h3 { font-size: 21px; } h4 { font-size: 17px; font-weigh
 .tabs.more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%); mask-image: linear-gradient(90deg, transparent, #000 18%); }
 .tabs.more-l.more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
 .backup-ico { width: 54px; height: 54px; margin: 4px auto 8px; display: grid; place-items: center; border-radius: 16px; background: #3ef0b41f; color: var(--acc); }
-.pitch3d .turf { top: -15%; }
+.pitch3d .turf { top: -22%; }
+/* v1.2.2 */
+.mt-fs { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0 8px; font-size: 14px; }
+.mt-fs span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; } .mt-fs span:first-child { text-align: right; } .mt-fs span:last-child { text-align: left; }
+.mt-fs b { font-family: 'Barlow Condensed', sans-serif; font-size: 34px; font-weight: 900; letter-spacing: .04em; }
+.rat-h { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 4px 0 6px; text-align: left; }
+.hot-t { font-style: normal; color: var(--gold); font-weight: 700; }
+#hdr-cur .cur b { white-space: nowrap; }

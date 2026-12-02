@@ -38,7 +38,7 @@ UI.screens.home = function () {
       t('evo', 'Evolúcie', S.unlocked('evo') ? 'Vylepši karty' : 'Úroveň ' + C.featureLevel('evo'), 'evo', '', !S.unlocked('evo')) +
       t('list', 'Listina', sold ? sold + ' predané' : S.st.tl.length + ' kariet', 'tl') +
       t('search', 'Sledované', lead ? lead + ' aukcií' : 'Aukcie', 'watch') +
-      t('gallery', 'Galéria', S.unlocked('gallery') ? 'Úroveň ' + Gallery.level() : 'Úroveň ' + C.featureLevel('gallery'), 'gallery', '', !S.unlocked('gallery')) +
+      t('gallery', 'Galéria', S.unlocked('gallery') ? (Gallery.readyCount() ? '<em class="hot-t">' + Gallery.readyCount() + ' na ohodnotenie</em>' : 'Úroveň ' + Gallery.level()) : 'Úroveň ' + C.featureLevel('gallery'), 'gallery', '', !S.unlocked('gallery')) +
     '</div>' +
     '<div class="tile wide" data-act="go" data-r="levels"><div class="row between"><h4>Úroveň sezóny ' + S.st.lvl + '</h4><span class="muted">' + S.st.xp + ' / ' + need + ' XP</span></div>' + UI.bar(S.st.xp, need, 'xp') +
       '<span class="muted small">' + (S.st.lvl < C.LEVEL_REWARD_MAX ? 'Ďalšia odmena: ' + (UI.rewText(C.levelReward(S.st.lvl + 1)) || '–') : 'Úrovne navyše – bez odmien') + '</span></div>' +
@@ -455,22 +455,52 @@ A.sbcSubmit = function (d) {
 /* =====================================================================
    v1.2.1 – pripomienka zálohy, nápoveda pri posúvaní kariet
    ===================================================================== */
+UI.isHomeApp = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
 UI.backupDue = function () {
   if (!S.st || !S.st.started) return false;
-  const now = Date.now(), DAY = 864e5;
+  const now = Date.now(), MIN = 60000, DAY = 864e5;
+  if (S.st.backupWanted) return true;
   if ((S.st.backupSnooze || 0) > now) return false;
-  const since = S.st.lastBackup || S.st.created || now;
-  return now - since > 3 * DAY;
+  if (!S.st.lastBackup) return now - (S.st.created || now) > 30 * MIN;
+  return now - S.st.lastBackup > 2 * DAY;
 };
+UI.busy = () => !!(U.$('.modal') || U.$('.pack-ov') || (U.$('#match') && U.$('#match').offsetParent !== null && S.st.match));
 UI.backupCheck = function () {
-  if (!UI.backupDue() || U.$('.modal')) return;
+  if (!S.st || !S.st.started || UI.busy()) return;
+  /* jednorazové upozornenie pri prvom spustení z plochy */
+  if (UI.isHomeApp() && !S.st.homeWarned) {
+    S.st.homeWarned = true; S.save();
+    UI.modal('<div class="backup-ico">' + U.ico('save') + '</div><h3 class="center">Hra je na ploche</h3>' +
+      '<p class="center">Save sa ukladá priamo v tejto ikone. <b>Ikonu hry z plochy nemaž</b> – vymazal by si tým aj celý postup.</p>' +
+      '<p class="muted small center">Ak ju niekedy musíš vymazať, najprv si v Klub → Nastavenia daj Exportovať a kód si ulož.</p><button class="btn wide" data-act="mclose">Rozumiem</button>', { cls: 'sm' });
+    return;
+  }
+  if (!UI.backupDue()) return;
+  const big = S.st.backupWanted;
+  S.st.backupWanted = false; S.save();
   const code = S.exportCode();
-  UI.modal('<div class="backup-ico">' + U.ico('save') + '</div><h3 class="center">Zálohuj si save</h3>' +
-    '<p class="muted small center">Save je uložený len v tomto prehliadači. Keď vymažeš dáta Safari alebo prehliadača, prídeš oň. Skopíruj si kód a ulož ho napr. do Poznámok – cez Klub → Nastavenia → Importovať ho kedykoľvek obnovíš.</p>' +
+  UI.modal('<div class="backup-ico">' + U.ico('save') + '</div><h3 class="center">' + (big ? 'Super úlovok – zálohuj si save' : 'Zálohuj si save') + '</h3>' +
+    '<p class="muted small center">Save je uložený len v tomto zariadení. Keď vymažeš dáta prehliadača alebo ikonu hry z plochy, prídeš oň. Skopíruj si kód a ulož ho napr. do Poznámok – cez Klub → Nastavenia → Importovať ho kedykoľvek obnovíš.</p>' +
     '<textarea class="inp code" readonly id="exp-code">' + code + '</textarea>' +
-    '<button class="btn wide" data-act="copyCode">Kopírovať kód</button><button class="btn wide ghost" data-act="backupLater">Pripomenúť zajtra</button>', { cls: 'sm' });
+    '<button class="btn wide" data-act="copyCode">Kopírovať kód</button><button class="btn wide ghost" data-act="backupLater">' + (big ? 'Teraz nie' : 'Pripomenúť zajtra') + '</button>', { cls: 'sm' });
 };
-A.backupLater = function () { S.st.backupSnooze = Date.now() + 864e5; S.save(); UI.closeModal(); };
+/* veľký úlovok = ikona, hrdina, karta 88+ alebo veľká odmena */
+(function () {
+  const origR = Packs.receive;
+  Packs.receive = function (res) {
+    const out = origR(res);
+    try { if ((res.cards || []).map(Cards.get).some(c => c && (c.legend || c.r >= 88))) S.st.backupWanted = true; } catch (e) {}
+    return out;
+  };
+  const origG = S.grant;
+  S.grant = function (rew, label) {
+    const out = origG.apply(this, arguments);
+    try { if (rew && ((rew.coins || 0) >= 40000 || /icon|hero|2x86/.test(rew.pack || ''))) S.st.backupWanted = true; } catch (e) {}
+    return out;
+  };
+})();
+setInterval(() => { if (S.st && S.st.backupWanted && !UI.busy()) UI.backupCheck(); }, 3000);
+A.backupLater = function () { S.st.backupSnooze = Date.now() + (S.st.lastBackup ? 864e5 : 6 * 3600e3); S.save(); UI.closeModal(); };
 (function () {
   const orig = A.copyCode;
   A.copyCode = function (d) { orig(d); S.st.lastBackup = Date.now(); S.st.backupSnooze = 0; S.save(); };

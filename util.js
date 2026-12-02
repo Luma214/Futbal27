@@ -45,6 +45,7 @@ U.weighted = function (r, items, wfn) {
 U.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------- formátovanie ---------- */
+U.fmtHdr = n => { n = Math.round(n); if (n >= 1e6) return (Math.floor(n / 1e5) / 10).toLocaleString('sk-SK') + ' M'; if (n >= 1e5) return Math.floor(n / 1e3) + ' k'; return U.fmt(n); };
 U.fmt = n => Math.round(n).toLocaleString('sk-SK').replace(/ /g, ' ');
 U.fmtShort = function (n) {
   if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',') + ' mil.';
