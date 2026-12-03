@@ -317,10 +317,10 @@ UI.showMatch = function () {
   if (!ov) { ov = U.h('<div id="match"></div>'); document.body.appendChild(ov); }
   const hc = U.clubColors(m.home.club), ac = U.clubColors(m.away.club);
   ov.innerHTML = '<div class="mt-top" style="--h1:' + hc[0] + ';--a1:' + ac[0] + '"><div class="mt-team">' + U.clubBadge(m.home.club, 'crest-md') + '<b>' + U.esc(m.home.name) + '</b></div><div class="mt-score"><div id="mt-sc">0 : 0</div><div id="mt-min" class="mt-min">0\'</div></div><div class="mt-team">' + U.clubBadge(m.away.club, 'crest-md') + '<b>' + U.esc(m.away.name) + '</b></div></div>' +
-    '<div class="mt-bar"><span class="mt-mode">' + ({ sb: 'Squad Battles', rivals: 'Divízie', champsq: 'Champions – kvalifikácia', champs: 'Champions – finále', draft: 'Draft', rush: 'Rush 5 na 5', friendly: 'Priateľský zápas' })[m.mode] + '</span><button class="mt-ff" id="mt-ff" data-act="forfeit">' + U.ico('flag') + 'Vzdať</button></div>' +
+    '<div class="mt-bar"><span class="mt-mode">' + ({ sb: 'Squad Battles', rivals: 'Divízie', champsq: 'Champions – kvalifikácia', champs: 'Champions – finále', draft: 'Draft', rush: 'Rush 5 na 5', friendly: 'Priateľský zápas' })[m.mode] + '</span><span class="mt-btns"><button class="mt-ff mt-pz" id="mt-pz" data-act="matchPause">⏸ Pauza</button><button class="mt-ff" id="mt-ff" data-act="forfeit">' + U.ico('flag') + 'Vzdať</button></span></div>' +
     '<div class="mp" style="--h1:' + hc[0] + ';--a1:' + ac[0] + '"><div class="mp-field"><i class="mp-c"></i><i class="mp-bl"></i><i class="mp-br"></i><i class="mp-gl"></i><i class="mp-gr"></i></div><div class="mp-lbl l">' + U.esc(U.clubAbbr(m.home.club)) + ' ⟶</div><div class="mp-lbl r">⟵ ' + U.esc(U.clubAbbr(m.away.club)) + '</div><div class="ball" id="mt-ball"></div><div class="mp-pop" id="mt-pop"></div></div>' +
     '<div class="mt-sec"><div class="mt-h">Moment zápasu</div><svg id="mt-mom" viewBox="0 0 300 60" preserveAspectRatio="none"></svg></div>' +
-    '<div class="mt-sec"><div class="mt-stats" id="mt-stats"></div></div><div class="mt-h pad-h">Priebeh</div><div class="mt-feed" id="mt-feed"></div><div id="mt-end"></div>';
+    '<div class="mt-sec"><div class="mt-stats" id="mt-stats"></div></div><div class="mt-h pad-h">Komentár</div><div class="mt-feed" id="mt-feed"></div><div class="mt-h pad-h">Známky naživo</div><div class="mt-live" id="mt-live"></div><div id="mt-end"></div>';
   ov.classList.add('in');
   clearInterval(UI._mt);
   UI._mtShown = -1; UI._mtPhase = null; UI._ball = { x: 50, y: 50 };
@@ -330,6 +330,7 @@ UI.showMatch = function () {
   const tick = () => {
     const mm = S.st.match;
     if (!mm) { clearInterval(UI._mt); return; }
+    if (mm.pausedAt && !U.$('.pause-m')) UI.pausePanel();
     const clk = Sim.clock(mm);
     const ev = Sim.visibleEvents(mm);
     if (UI._mtPhase !== clk.phase) {
@@ -354,9 +355,9 @@ UI.showMatch = function () {
     const ball = U.$('#mt-ball'); if (ball) { ball.style.left = UI._ball.x + '%'; ball.style.top = UI._ball.y + '%'; }
     /* štatistiky */
     const cnt = (t, types) => ev.filter(e => e.t === t && types.includes(e.type)).length;
-    const xg = t => ev.filter(e => e.t === t).reduce((a, e) => a + (xgW[e.type] || 0), 0);
+    const xg = t => ev.filter(e => e.t === t).reduce((a, e) => a + (e.xg != null ? e.xg : (xgW[e.type] || 0)), 0);
     const rows = [['Držanie lopty', mm.res.poss[0] + '%', mm.res.poss[1] + '%', mm.res.poss[0], mm.res.poss[1]],
-      ['Strely', cnt(0, ['goal', 'save', 'miss']), cnt(1, ['goal', 'save', 'miss'])], ['Na bránu', cnt(0, ['goal', 'save']), cnt(1, ['goal', 'save'])],
+      ['Strely', cnt(0, ['goal', 'save', 'miss']), cnt(1, ['goal', 'save', 'miss'])], ['Na bránu', cnt(0, ['goal', 'save']), cnt(1, ['goal', 'save'])], ['Veľké šance', ev.filter(e => e.t === 0 && e.big).length, ev.filter(e => e.t === 1 && e.big).length],
       ['Očakávané góly (xG)', xg(0).toFixed(1), xg(1).toFixed(1), xg(0), xg(1)], ['Žlté karty', cnt(0, ['yellow']), cnt(1, ['yellow'])]];
     U.$('#mt-stats').innerHTML = rows.map(r => { const a = r[3] != null ? r[3] : +r[1], b = r[4] != null ? r[4] : +r[2], s = Math.max(0.0001, a + b); return '<div class="ms2"><div class="ms2-v"><b>' + r[1] + '</b><span>' + r[0] + '</span><b>' + r[2] + '</b></div><div class="ms2-b"><i style="width:' + (a / s * 100) + '%"></i><i style="width:' + (b / s * 100) + '%"></i></div></div>'; }).join('');
     /* moment */
@@ -378,10 +379,14 @@ UI.showMatch = function () {
         const pop = U.$('#mt-pop');
         if (pop && sc0) { pop.innerHTML = '<div class="gp"><div class="gp-t">GÓÓÓL!</div>' + UI.card(sc0, 'm') + '<div class="gp-n">' + U.esc(sc0.n) + ' ' + last.m + '\'</div></div>'; pop.classList.add('on'); clearTimeout(UI._popT); UI._popT = setTimeout(() => pop.classList.remove('on'), 2600); }
       }
+      if (UI._mtShown >= 0 && ev.length > UI._mtShown) ev.slice(UI._mtShown).forEach(e => Voice.event(e));
       UI._mtShown = ev.length;
-      U.$('#mt-feed').innerHTML = ev.slice().reverse().map(e => '<div class="fe fe-' + e.type + ' t' + e.t + '"><span class="fe-m">' + (e.m > (len / 2) && e.h === 1 ? (len / 2) + '+' + (e.m - len / 2) : e.m > len ? len + '+' + (e.m - len) : e.m) + '\'</span><span class="fe-i">' + ({ goal: U.ico('ball'), save: U.ico('save'), miss: U.ico('miss'), yellow: '<i class="ycard"></i>', red: '<i class="rcard"></i>', ff: U.ico('flag') })[e.type] + '</span><span>' + U.esc(e.txt) + '</span></div>').join('');
+      const slotsL = mm.home.slots || C.FORMATIONS[mm.home.f].map(s => s[0]);
+      const rtL = Sim.rateTeam(0, mm.home.keys, slotsL, ev, mm.seed, clk.mv);
+      const liveEl = U.$('#mt-live'); if (liveEl) liveEl.innerHTML = mm.home.keys.map((k, i) => k ? [Cards.get(k), rtL[i], slotsL[i]] : null).filter(x => x && x[0]).sort((a, b) => b[1] - a[1]).map(([c, v, sl]) => '<div class="lr"><span class="lr-p">' + C.posSk(sl) + '</span><span class="lr-n">' + U.esc(c.n) + '</span><b class="r' + Math.floor(v) + '">' + v.toFixed(1) + '</b></div>').join('');
+      U.$('#mt-feed').innerHTML = ev.slice().reverse().map(e => '<div class="fe fe-' + e.type + ' t' + e.t + '"><span class="fe-m">' + (e.m > (len / 2) && e.h === 1 ? (len / 2) + '+' + (e.m - len / 2) : e.m > len ? len + '+' + (e.m - len) : e.m) + '\'</span><span class="fe-i">' + ({ goal: U.ico('ball'), save: U.ico('save'), miss: U.ico('miss'), yellow: '<i class="ycard"></i>', red: '<i class="rcard"></i>', ff: U.ico('flag'), info: '·', sub: '⇄', tac: '⚙' })[e.type] + '</span><span>' + U.esc(e.txt) + '</span></div>').join('');
     }
-    if (clk.phase === 'ft') { clearInterval(UI._mt); const ff = U.$('#mt-ff'); if (ff) ff.remove(); UI.matchEnd(); }
+    if (clk.phase === 'ft') { clearInterval(UI._mt); const ff = U.$('#mt-ff'); if (ff) ff.remove(); const pz = U.$('#mt-pz'); if (pz) pz.remove(); UI.matchEnd(); }
   };
   tick();
   UI._mt = setInterval(tick, 200);
