@@ -1,8 +1,8 @@
 /* Football 27 – service worker
    Súbory s verziou (?v=): hneď z cache (rýchly štart). index.html: internet max 3,5 s, inak cache.
    Písma a vlajky: z cache, na pozadí sa obnovia. */
-const CACHE = 'f27-v1.7.0';
-const CORE = ['./', 'index.html', 'style.css?v=1.7.0', 'look.css?v=1.7.0', 'util.js?v=1.7.0', 'content.js?v=1.7.0', 'core.js?v=1.7.0', 'sim.js?v=1.7.0', 'features.js?v=1.7.0', 'ui.js?v=1.7.0', 'ui2.js?v=1.7.0', 'ui3.js?v=1.7.0', 'match2.js?v=1.7.0', 'cloud.js?v=1.7.0', 'online.js?v=1.7.0', 'wow.js?v=1.7.0', 'pad.js?v=1.7.0', 'console.js?v=1.7.0', 'intro.js?v=1.7.0', 'music.js?v=1.7.0', 'look.js?v=1.7.0', 'img/intro-michal.jpg', 'players.json?v=fc27-20260912', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
+const CACHE = 'f27-v1.7.1';
+const CORE = ['./', 'index.html', 'style.css?v=1.7.1', 'look.css?v=1.7.1', 'util.js?v=1.7.1', 'content.js?v=1.7.1', 'core.js?v=1.7.1', 'sim.js?v=1.7.1', 'features.js?v=1.7.1', 'ui.js?v=1.7.1', 'ui2.js?v=1.7.1', 'ui3.js?v=1.7.1', 'match2.js?v=1.7.1', 'cloud.js?v=1.7.1', 'online.js?v=1.7.1', 'wow.js?v=1.7.1', 'pad.js?v=1.7.1', 'console.js?v=1.7.1', 'intro.js?v=1.7.1', 'music.js?v=1.7.1', 'look.js?v=1.7.1', 'img/intro-michal.jpg', 'players.json?v=fc27-20260912', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
 const EXT = ['fonts.googleapis.com', 'fonts.gstatic.com', 'flagcdn.com'];
 
 self.addEventListener('install', e => {

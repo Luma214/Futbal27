@@ -86,6 +86,11 @@ Pad.press = function (i) {
     case 12: return Pad.move(0, -1); case 13: return Pad.move(0, 1); case 14: return Pad.move(-1, 0); case 15: return Pad.move(1, 0);
     case 0:
       if (po && U.$('.po-x.skip', po)) return U.$('.po-x', po).click();
+      if (po && (!f || f.matches('.po-x'))) {
+        /* v balíčku: ✕ rovno otvorí balíček, inak skočí na prvú rozumnú voľbu (nie na zatvorenie) */
+        const rd = U.$('.po-ready', po); if (rd) return rd.click();
+        const t = U.$('.pick-opt', po) || U.$('[data-pa]', po) || U.$('[data-lk]', po); if (t) return Pad.setFocus(t);
+      }
       if (!f) return Pad.move(0, 1);
       return Pad.click(f);
     case 1: {

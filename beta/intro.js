@@ -17,9 +17,10 @@ const Intro = {
   },
   el: null, timers: [], done: false
 };
-Intro.ver = () => C.VERSION;
-Intro.note = () => Intro.NOTES[C.VERSION] || Intro.NOTES[Object.keys(Intro.NOTES).pop()];
-Intro.ID = 'u' + C.VERSION;
+/* posledný update s novinkami (opravy typu 1.7.1 úvod nemajú, ale kto nevidel 1.7.0, uvidí ho) */
+Intro.ver = () => Object.keys(Intro.NOTES).pop();
+Intro.note = () => Intro.NOTES[Intro.ver()];
+Intro.ID = 'u' + Intro.ver();
 Intro.isBeta = () => /\/beta\//.test(location.pathname);
 Intro.img = () => (Intro.isBeta() ? '../' : '') + Intro.IMG;
 
@@ -110,7 +111,7 @@ Intro.show = function () {
   el.innerHTML =
     '<div class="io-ph"><img src="' + Intro.img() + '" alt=""></div><div class="io-glow"></div>' + pts +
     '<div class="io-beam"></div><div class="io-logo">FOOTBALL<b>27</b></div>' +
-    '<div class="io-hero"><small>UPDATE ' + U.esc(C.VERSION.replace(/\.0$/, '')) + '</small><big>' + U.esc(Intro.note().t) + '</big></div>' +
+    '<div class="io-hero"><small>UPDATE ' + U.esc(Intro.ver().replace(/\.0$/, '')) + '</small><big>' + U.esc(Intro.note().t) + '</big></div>' +
     '<div class="io-cards">' + Intro.note().items.map(x => '<div class="io-c"><i>' + x[0] + '</i><div><b>' + U.esc(x[1]) + '</b><span>' + U.esc(x[2]) + '</span></div></div>').join('') + '</div>' +
     '<button class="io-go"><kbd>✕</kbd>HRAŤ</button><div class="io-skip">Ťukni pre preskočenie</div>';
   document.body.appendChild(el);
@@ -176,7 +177,7 @@ setTimeout(function introBoot() {
   if (!S.st || !S.st.started || U.$('#loading')) return setTimeout(introBoot, 600);
   const isNew = !S.st.tut && !((S.st.stats && S.st.stats.matches) > 0) && !(S.st.lvl > 1);
   if (Intro.isBeta()) { if (!isNew) Intro.show(); return; }
-  if (!Intro.NOTES[C.VERSION] || S.st.introSeen === Intro.ID) return;
+  if (S.st.introSeen === Intro.ID) return;
   S.st.introSeen = Intro.ID; S.save();
   if (!isNew) Intro.show();
 }, 700);
