@@ -170,10 +170,11 @@ UI.screens.tl = function () {
   const soldSum = sold.reduce((a, l) => a + (l.net || 0), 0);
   const row = l => { const c = S.card(l.u); if (!c) return ''; const info = l.st === 'sold' ? '<span class="ok">Predané za ' + U.fmt(l.price) + '</span>' : l.st === 'active' ? 'Kúpiť hneď ' + U.fmt(l.bin) + ' · končí ' + UI.cd(l.at + l.dur) : l.st === 'expired' ? '<span class="bad">Nepredané</span>' : 'Nezaradené na trh';
     return '<div class="irow" data-act="cardInfo" data-u="' + l.u + '">' + UI.card(c, 'xs') + '<div class="ir-main"><div class="ir-n">' + U.esc(c.n) + '</div><div class="ir-s small">' + info + '</div></div><div class="ir-r"><span class="chev">›</span></div></div>'; };
+  const lim = UI.unShow || 60; const more = a => (a.length > lim ? '<button class="btn sm ghost wide" data-act="unMore">Zobraziť ďalších (' + (a.length - lim) + ')</button>' : '');
   return '<div class="pad">' + (!S.unlocked('market') ? '<div class="note">' + U.ico('lock') + ' Prestupový trh sa odomkne na úrovni ' + C.featureLevel('market') + '. Kartičky sem môžeš zatiaľ len odkladať.</div>' : '') +
-    (sold.length ? '<div class="sec-h"><h4>Predané (' + sold.length + ')</h4><button class="btn sm" data-act="tlClear">Vyčistiť (' + UI.coin + U.fmt(soldSum) + ' už pripísané)</button></div>' + sold.map(row).join('') : '') +
-    (act.length ? '<div class="sec-h"><h4>Predáva sa (' + act.length + ')</h4></div>' + act.map(row).join('') : '') +
-    (rest.length ? '<div class="sec-h"><h4>Neaktívne (' + rest.length + ')</h4>' + (S.unlocked('market') ? '<button class="btn sm" data-act="tlRelist">Všetko znovu na trh</button>' : '') + '</div>' + rest.map(row).join('') : '') +
+    (sold.length ? '<div class="sec-h"><h4>Predané (' + sold.length + ')</h4><button class="btn sm" data-act="tlClear">Vyčistiť (' + UI.coin + U.fmt(soldSum) + ' už pripísané)</button></div>' + sold.slice(0, lim).map(row).join('') + more(sold) : '') +
+    (act.length ? '<div class="sec-h"><h4>Predáva sa (' + act.length + ')</h4></div>' + act.slice(0, lim).map(row).join('') + more(act) : '') +
+    (rest.length ? '<div class="sec-h"><h4>Neaktívne (' + rest.length + ')</h4>' + (S.unlocked('market') ? '<button class="btn sm" data-act="tlRelist">Všetko znovu na trh</button>' : '') + '</div>' + rest.slice(0, lim).map(row).join('') + more(rest) : '') +
     (!tl.length ? '<div class="empty">Prestupová listina je prázdna. Kartu dáš na trh v jej detaile.</div>' : '') + '</div>';
 };
 A.tlClear = function () { Market.clearSold(); S.notify(); UI.refresh(); };

@@ -402,3 +402,30 @@ html.pad-on .cp-c.pad-focus .fc { filter: drop-shadow(0 0 .45em var(--acc)) !imp
 .cp-pages { justify-content: center; margin: 8px 0; }
 /* v1.8.5 – Práve hrá neprekrýva otvorené okno */
 body:has(.modal) #np-bar { opacity: 0; transition: opacity .2s; }
+
+/* =====================================================================
+   v1.8.6 – hromadný výber (Nepriradené, Úložisko, Hráči)
+   ===================================================================== */
+.bk-bar { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; margin: 0 0 4px; background: linear-gradient(180deg, #07131ff5, #07131fe0); border-bottom: 1px solid var(--line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.bk-bar .muted { flex: 1; min-width: 140px; }
+.bk-bar.on { border-bottom-color: #3ef0b466; }
+.bk-cnt { flex: 1; font-weight: 700; } .bk-cnt b { color: var(--acc); font-size: 17px; }
+.bk-bar .btn:disabled { opacity: .45; }
+#view.bk-mode .irow[data-act="cardInfo"] { position: relative; padding-left: 40px; }
+#view.bk-mode .irow[data-act="cardInfo"]::before { content: ''; position: absolute; left: 10px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 6px; border: 2px solid #8aa3b5; }
+#view.bk-mode .irow.bk-on { background: rgba(62, 240, 180, .12); border-color: #3ef0b488; }
+#view.bk-mode .irow.bk-on::before { background: var(--acc); border-color: var(--acc); }
+#view.bk-mode .irow.bk-on::after { content: '✓'; position: absolute; left: 14px; top: 50%; transform: translateY(-52%); color: #04201a; font-weight: 900; font-size: 15px; }
+#view.bk-mode .irow .ir-r { display: none; }
+#view.bk-mode .cg-item { position: relative; }
+#view.bk-mode .cg-item .fc[data-u] { transition: opacity .15s, transform .15s; opacity: .55; }
+#view.bk-mode .cg-item .fc.bk-on { opacity: 1; transform: scale(.94); filter: drop-shadow(0 0 .5em var(--acc)); }
+#view.bk-mode .cg-item:has(.bk-on)::after { content: '✓'; position: absolute; right: 2px; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--acc); color: #04201a; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; z-index: 3; box-shadow: 0 2px 6px #0008; }
+.bk-g { justify-content: space-between; margin-bottom: 6px; }
+.bk-note { display: block; font-size: 11px; font-weight: 500; opacity: .8; letter-spacing: 0; text-transform: none; }
+.modal .btn.wide + .btn.wide { margin-top: 6px; }
+.modal .btn.wide:has(.bk-note) { flex-direction: column; gap: 1px; line-height: 1.15; }
+.bk-bar { box-shadow: 0 -40px 0 0 #07131f; }
+#view.bk-mode .fc.bk-lock, #view.bk-mode .irow.bk-lock { opacity: .25 !important; }
+.bk-bar { z-index: 30; }
+.bk-bar { background: #07131f; -webkit-backdrop-filter: none; backdrop-filter: none; }

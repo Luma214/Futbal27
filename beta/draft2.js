@@ -156,7 +156,7 @@ A.drPick = function (e) {
   let last = { s: '', t: 0 };
   document.addEventListener('click', e => {
     const el = e.target.closest && e.target.closest('[data-act]'); if (!el) return;
-    const sig = el.dataset.act + '|' + (el.dataset.k || '') + '|' + (el.dataset.i || '') + '|' + (el.dataset.t || '');
+    const sig = el.dataset.act + '|' + (el.dataset.k || '') + '|' + (el.dataset.i || '') + '|' + (el.dataset.t || '') + '|' + (el.dataset.u || '');
     const now = performance.now();
     if (sig === last.s && now - last.t < 140 && !/Step$|tPick|drSlot/.test(el.dataset.act)) { e.stopImmediatePropagation(); e.preventDefault(); return; }
     last = { s: sig, t: now };

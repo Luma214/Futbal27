@@ -768,7 +768,7 @@ Market.list = function (u, start, bin, durMs) {
   const it = S.item(u);
   if (!it || !it.t) return { ok: false, msg: 'Táto karta je neobchodovateľná.' };
   if (!S.unlocked('market')) return { ok: false, msg: 'Prestupový trh je zamknutý.' };
-  if (S.st.tl.length >= C.TL_MAX) return { ok: false, msg: 'Prestupová listina je plná (max ' + C.TL_MAX + ').' };
+  if (!S.st.tl.some(x => x.u === u) && S.st.tl.length >= C.TL_MAX) return { ok: false, msg: 'Prestupová listina je plná (max ' + C.TL_MAX + ').' };
   const c = S.card(u);
   const [lo, hi] = Price.range(c);
   if (bin < lo || bin > hi) return { ok: false, msg: 'Cena musí byť v rozsahu ' + U.fmt(lo) + ' – ' + U.fmt(hi) + '.' };

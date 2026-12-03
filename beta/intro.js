@@ -25,6 +25,12 @@ const Intro = {
       ['📝', 'Draft ako vo FIFA', 'Celé ihrisko, 1 z 5 so zmenou chémie'],
       ['🏠', 'Domov', 'Všetky ponuky, △ = pokračovať v hre'],
       ['🧩', 'Výzvy (SBC)', 'Filtre, chémia a múdrejšie Doplniť']
+    ] },
+    '1.8.6': { t: 'HROMADNÝ VÝBER', items: [
+      ['☑', 'Vybrať viac', 'Všetko, bronzoví, duplikáty…'],
+      ['💰', 'Naraz', 'Rýchly predaj, listina, klub, úložisko'],
+      ['📦', 'Viac miesta', 'Úložisko SBC 1 500, listina 500'],
+      ['🧩', 'Výzvy', 'Doplniť berie najprv Nepriradené']
     ] }
   },
   el: null, timers: [], done: false

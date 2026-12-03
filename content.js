@@ -3,7 +3,7 @@
 
 const C = {};
 
-C.VERSION = '1.8.5';
+C.VERSION = '1.8.6';
 C.MATCH_COIN_MULT = 1.25; /* v1.8: pomalší progres (predtým 1.6) */
 C.SAVE_VERSION = 1;
 C.PERIOD_MS = 24 * 60 * 60 * 1000;     // v1.8: promo „deň“ – každý deň nové karty, edícia podľa kalendára
@@ -11,8 +11,8 @@ C.REWARD_CYCLE_MS = 7 * 24 * 60 * 60 * 1000; // v1.8: týždenné odmeny naozaj 
 C.HALF_MS = 30000;                       // jeden polčas = 30 sekúnd
 C.HT_MS = 4000;                          // prestávka
 C.TAX = 0.05;
-C.TL_MAX = 100;
-C.STORAGE_MAX = 100;
+C.TL_MAX = 500;
+C.STORAGE_MAX = 1500;
 C.START_COINS = 5000;
 
 C.FACETS = ['RÝC', 'STR', 'PRI', 'DRI', 'OBR', 'FYZ'];

@@ -412,13 +412,15 @@ UI.screens.unassigned = function () {
   const dupT = list.filter(u => S.clubHasDup(S.item(u)) && S.item(u).t);
   const dupU = list.filter(u => S.clubHasDup(S.item(u)) && !S.item(u).t);
   const qsDup = dupU.reduce((a, u) => a + Price.quickSell(S.card(u)), 0);
-  const sec = (t, arr, btns) => arr.length ? '<div class="sec-h"><h4>' + t + ' (' + arr.length + ')</h4>' + btns + '</div>' + arr.map(u => UI.itemRow(u)).join('') : '';
+  const lim = UI.unShow || 60;
+  const sec = (t, arr, btns) => arr.length ? '<div class="sec-h"><h4>' + t + ' (' + arr.length + ')</h4>' + btns + '</div>' + arr.slice(0, lim).map(u => UI.itemRow(u)).join('') + (arr.length > lim ? '<button class="btn sm ghost wide" data-act="unMore">Zobraziť ďalších (' + (arr.length - lim) + ')</button>' : '') : '';
   return '<div class="pad">' +
     sec('Nové predmety', nw, '<button class="btn sm" data-act="unAllClub">Všetko do klubu</button>') +
     sec('Obchodovateľné duplikáty', dupT, '<button class="btn sm" data-act="unAllTL">Na prestupovú listinu</button>') +
     sec('Neobchodovateľné duplikáty', dupU, '<button class="btn sm ghost" data-act="unAllStore">Do úložiska SBC</button><button class="btn sm danger" data-act="unQSDup">Rýchly predaj ' + UI.coin + U.fmt(qsDup) + '</button>') +
     '<p class="muted small">Úložisko SBC: ' + S.st.storage.length + '/' + C.STORAGE_MAX + ' · Prestupová listina: ' + S.st.tl.length + '/' + C.TL_MAX + '</p></div>';
 };
+A.unMore = function () { UI.unShow = (UI.unShow || 60) + 120; UI.refresh(); };
 A.unAllClub = function () { let n = 0; S.st.unassigned.slice().forEach(u => { if (!S.clubHasDup(S.item(u)) && S.sendToClub(u)) n++; }); UI.toast(n + ' poslaných do klubu.'); S.notify(); UI.refresh(); };
 A.unAllTL = function () {
   if (!S.unlocked('market')) { UI.toast('Prestupový trh sa odomkne na úrovni ' + C.featureLevel('market') + '.', 'err'); return; }
@@ -431,7 +433,8 @@ A.unQSDup = function () {
 };
 UI.screens.storage = function () {
   const list = S.st.storage.filter(u => S.item(u));
-  return '<div class="pad"><p class="muted">Neobchodovateľné duplikáty na použitie vo výzvach (SBC). ' + list.length + '/' + C.STORAGE_MAX + '</p>' + (list.length ? list.map(u => UI.itemRow(u)).join('') : '<div class="empty">Úložisko je prázdne.</div>') + '</div>';
+  const lim = UI.unShow || 60;
+  return '<div class="pad"><p class="muted">Neobchodovateľné duplikáty na použitie vo výzvach (SBC). ' + list.length + '/' + C.STORAGE_MAX + '</p>' + (list.length ? list.slice(0, lim).map(u => UI.itemRow(u)).join('') + (list.length > lim ? '<button class="btn sm ghost wide" data-act="unMore">Zobraziť ďalších (' + (list.length - lim) + ')</button>' : '') : '<div class="empty">Úložisko je prázdne.</div>') + '</div>';
 };
 
 /* =====================================================================
@@ -450,14 +453,18 @@ UI.screens.club = function () {
     '</div></div>';
 };
 UI.clubFilter = { q: '', pos: '', tier: '', sort: 'rd', tr: '', ed: '', league: '' };
-UI.screens.players = function () {
+UI.playersList = function () {
   const f = UI.clubFilter;
   let list = S.clubItems().map(it => ({ it, c: S.card(it.u) })).filter(x => x.c);
   const nq = U.norm(f.q);
   list = list.filter(({ it, c }) => (!nq || U.norm(c.n).includes(nq) || U.norm(c.fn).includes(nq)) && (!f.pos || Cards.inPos(c, f.pos)) &&
     (!f.tier || (f.tier === 'special' ? c.special : c.tier === f.tier && !c.special)) && (!f.tr || String(it.t) === f.tr) && (!f.league || c.league === f.league));
   const so = { rd: (a, b) => b.c.r - a.c.r, ra: (a, b) => a.c.r - b.c.r, nw: (a, b) => b.it.at - a.it.at, pr: (a, b) => Price.now(b.c) - Price.now(a.c), pac: (a, b) => b.c.f[0] - a.c.f[0] };
-  list.sort(so[f.sort] || so.rd);
+  return list.sort(so[f.sort] || so.rd);
+};
+UI.screens.players = function () {
+  const f = UI.clubFilter;
+  const list = UI.playersList();
   const leagues = Array.from(new Set(S.clubItems().map(it => S.card(it.u).league))).sort();
   return '<div class="pad"><div class="filters">' +
     '<input class="inp" placeholder="Hľadať meno…" value="' + U.esc(f.q) + '" data-fin="q">' +

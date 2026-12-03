@@ -7,7 +7,7 @@
    ===================================================================== */
 'use strict';
 const SBX = {};
-SBX.val = x => Price.now(x.c) * (S.item(x.u).t ? 1 : 0.55) * (S.item(x.u).l === 'storage' ? 0.35 : 1) * (S.clubHasDup(S.item(x.u)) && S.item(x.u).l !== 'club' ? 0.5 : 1);
+SBX.val = x => { const it = S.item(x.u); return Price.now(x.c) * (it.t ? 1 : 0.55) * (it.l === 'storage' ? 0.35 : it.l === 'unassigned' ? 0.45 : 1); }; /* najprv úložisko a nepriradené, až potom klub */
 
 /* vyplní prázdne miesta pre jednu stratégiu (kotva = liga/národ/nič) */
 SBX.fill = function (req, base, slots, pool, anchor, diverse, noPos) {
