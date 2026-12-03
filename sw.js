@@ -1,8 +1,8 @@
 /* Football 27 – service worker
    Vlastné súbory: najprv internet (aby sa updaty prejavili hneď), bez internetu z cache.
    Písma a vlajky: z cache, na pozadí sa obnovia. */
-const CACHE = 'f27-v1.6.2';
-const CORE = ['./', 'index.html', 'style.css?v=1.6.2', 'util.js?v=1.6.2', 'content.js?v=1.6.2', 'core.js?v=1.6.2', 'sim.js?v=1.6.2', 'features.js?v=1.6.2', 'ui.js?v=1.6.2', 'ui2.js?v=1.6.2', 'ui3.js?v=1.6.2', 'match2.js?v=1.6.2', 'cloud.js?v=1.6.2', 'online.js?v=1.6.2', 'wow.js?v=1.6.2', 'pad.js?v=1.6.2', 'console.js?v=1.6.2', 'players.json?v=fc27-20260912', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
+const CACHE = 'f27-v1.6.3';
+const CORE = ['./', 'index.html', 'style.css?v=1.6.3', 'util.js?v=1.6.3', 'content.js?v=1.6.3', 'core.js?v=1.6.3', 'sim.js?v=1.6.3', 'features.js?v=1.6.3', 'ui.js?v=1.6.3', 'ui2.js?v=1.6.3', 'ui3.js?v=1.6.3', 'match2.js?v=1.6.3', 'cloud.js?v=1.6.3', 'online.js?v=1.6.3', 'wow.js?v=1.6.3', 'pad.js?v=1.6.3', 'console.js?v=1.6.3', 'intro.js?v=1.6.3', 'img/intro-michal.jpg', 'players.json?v=fc27-20260912', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
 const EXT = ['fonts.googleapis.com', 'fonts.gstatic.com', 'flagcdn.com'];
 
 self.addEventListener('install', e => {
