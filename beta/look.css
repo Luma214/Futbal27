@@ -345,3 +345,39 @@ html.cons .dr-tac .btn { font-size: 10.5px; letter-spacing: 0; min-width: 0; pad
 .dr-oppn { display: flex; flex-direction: column; padding: 6px 10px; border-radius: var(--r); background: rgba(9, 19, 30, .84); border: 1px solid var(--gline); margin-bottom: 4px; }
 .dr-oppn span { font-size: 12px; color: #93a8b8; }
 html.cons .lk-ni-top .fc { font-size: 6px; } html.cons .lk-ni-top { padding-bottom: 4px; } html.cons .lk-ni h3 { margin: 0 0 6px; font-size: 18px; }
+
+/* =====================================================================
+   v1.8.3 – doladenie
+   ===================================================================== */
+.hub-all { display: flex; margin: 8px auto 0; }
+.hub-allg { display: grid; grid-template-columns: 1fr; gap: 10px; }
+html.cons .hub-allg { grid-template-columns: repeat(2, 1fr); }
+.hb.hb-mini { flex: none; min-height: 0; max-height: none; width: 100%; padding: 12px; }
+.hb.hb-mini .hb-cards .fc { font-size: 4.6px; }
+.hb.hb-mini h2 { font-size: 22px; }
+/* Domov na šírku: ponuky nižšie, nič sa neoreže */
+html.cons .hb { min-height: 0; height: calc(100vh - 150px - var(--safe-t) - var(--safe-b)); max-height: 260px; }
+html.cons.pad-on .hb { height: calc(100vh - 190px - var(--safe-t) - var(--safe-b)); }
+html.cons .hb h2 { font-size: 24px; margin: 4px 0; } html.cons .hb p { margin: 2px 0; font-size: 12px; }
+html.cons .hb .hb-cards .fc { font-size: 5px; }
+html.cons .hub-all { margin-top: 4px; padding: 5px 10px; }
+/* Klub na šírku: Výmeny a Album v mriežke vpravo */
+html.cons .pad > .coll-tiles { grid-column: 2; margin: 0; }
+/* hlášky na šírku dole nad lištou */
+html.cons #toasts { top: auto; bottom: calc(14px + var(--safe-b)); }
+html.cons.pad-on #toasts { bottom: calc(54px + var(--safe-b)); }
+/* Logo a dresy na šírku: náhľad vľavo, farby vpravo, Uložiť vždy viditeľné */
+html.cons .crest-m .modal-box { max-width: min(760px, 94vw); }
+html.cons .crest-m .modal-in { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 18px; align-items: start; }
+html.cons .crest-m .modal-in > * { grid-column: 2; }
+html.cons .crest-m .modal-in > h3 { grid-column: 1; grid-row: 1; }
+html.cons .crest-m .modal-in > .crest-prev { grid-column: 1; grid-row: 2 / span 12; position: sticky; top: 0; flex-direction: column; }
+html.cons .crest-m .modal-in > h4 { margin: 4px 0 2px; }
+html.cons .crest-m .modal-in > .btn.wide { position: sticky; bottom: 0; margin-top: 8px; z-index: 2; }
+/* Detail karty na šírku: karta vľavo, údaje vpravo */
+html.cons .modal-in:has(> .cd-top) { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 18px; align-items: start; }
+html.cons .modal-in:has(> .cd-top) > * { grid-column: 2; }
+html.cons .modal-in:has(> .cd-top) > .cd-top { grid-column: 1; grid-row: 1 / span 20; position: sticky; top: 0; }
+html.cons .cd-top .cd-card .fc { font-size: 14px; }
+html.cons .cd-top .cd-name { font-size: 20px; margin: 6px 0 4px; }
+html.cons .modal-in:has(> .cd-top) > .dtabs { position: sticky; top: 0; z-index: 3; background: #0b1a28; padding: 4px 0; }

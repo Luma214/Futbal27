@@ -137,6 +137,7 @@ Cons.wrapMatch = function () {
   Pad.setFocus = function (el) {
     if (Pad.focus && Pad.focus !== el) Pad.focus.classList.remove('pad-focus');
     Pad.focus = el;
+    try { Pad.hints(); } catch (e) {}
     if (!el) return;
     el.classList.add('pad-focus');
     const r = el.getBoundingClientRect();
