@@ -263,7 +263,8 @@ UI.screens.odraft = function () {
   UI.screens.club = function () {
     const h = oc.apply(this, arguments);
     const tiles = '<div class="grid2 coll-tiles"><div class="tile" data-act="go" data-r="trades"><h4>🔄 Výmeny</h4><span class="muted small">Vymieňaj karty s priateľmi</span></div><div class="tile" data-act="go" data-r="album"><h4>📒 Album</h4><span class="muted small">Zbieraj ligy, kluby, národy</span></div></div>';
-    return h.replace('<div class="pad">', '<div class="pad">' + tiles);
+    const i = h.lastIndexOf('</div>');
+    return i < 0 ? h : h.slice(0, i) + tiles + h.slice(i);
   };
   const ot = UI.screens.transfers;
   UI.screens.transfers = function () {

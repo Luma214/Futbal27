@@ -104,6 +104,103 @@ Cons.wrapMatch = function () {
   };
 })();
 
+
+/* =====================================================================
+   v1.8.1 – ovládač ako na konzole
+   · L1/R1 vždy prepína hlavné menu, D-pad chodí len po obsahu
+   · krížik ✕ v okne sa nevyberá (◯ zatvára), okno začne na aktuálnej voľbe
+   · po otvorení obrazovky je hneď vybraná prvá vec, výber ostáva v strede
+   ===================================================================== */
+(function () {
+  if (typeof Pad === 'undefined') return;
+  Pad.tabs = function (dir) {
+    const L = Pad.layer();
+    if (L) {
+      const t = L.querySelector('.tabs'); if (!t) return false;
+      const bs = Array.from(t.querySelectorAll('button')); const i = bs.findIndex(b => b.classList.contains('on'));
+      const n = bs[(i + dir + bs.length) % bs.length]; if (n) n.click(); return true;
+    }
+    const bs = Array.from(document.querySelectorAll('#nav button'));
+    const i = bs.findIndex(b => b.classList.contains('on'));
+    const n = bs[(i + dir + bs.length) % bs.length];
+    if (n) { Pad._fresh = true; n.click(); }
+    return true;
+  };
+  const oItems = Pad.items;
+  Pad.items = function () {
+    const L = Pad.layer();
+    let out = oItems.call(this);
+    if (!L) out = out.filter(e => e.closest('#view'));
+    return out.filter(e => !e.matches('.mx, .mgrab, .modal-bg, #hdr-back'));
+  };
+  Pad.setFocus = function (el) {
+    if (Pad.focus && Pad.focus !== el) Pad.focus.classList.remove('pad-focus');
+    Pad.focus = el;
+    if (!el) return;
+    el.classList.add('pad-focus');
+    const r = el.getBoundingClientRect();
+    const sc = el.closest('.modal-in, .modal-box, .po-body, #view, .mt-L, .mt-R');
+    const box = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight, left: 0, right: innerWidth };
+    const outV = r.top < box.top + 8 || r.bottom > box.bottom - 8;
+    const hs = el.parentElement && el.closest('.hub, .lk-sec-c, .hb-cards, .bench, .cs-bench, .t-grid, .pick-row, .tabs');
+    const outH = r.left < box.left || r.right > box.right;
+    if (outV || outH) {
+      try { el.scrollIntoView({ block: outV ? 'center' : 'nearest', inline: hs || outH ? 'center' : 'nearest', behavior: UI.isLite && UI.isLite() ? 'auto' : 'smooth' }); } catch (e) { el.scrollIntoView(); }
+    }
+  };
+  Pad.sig = el => { if (!el) return ''; const d = el.dataset || {}; return [el.tagName, d.act, d.r, d.a, d.i, d.u, d.k, d.id, d.t, d.f, d.d, d.l, d.lk, d.pa].join('|') + '|' + (el.textContent || '').trim().slice(0, 24); };
+  Pad.firstContent = function () {
+    const it = Pad.items(); if (!it.length) return null;
+    const L = Pad.layer();
+    if (L) return it.find(e => e.matches('.on, .sel, .cur') && !e.closest('.tabs')) || it.find(e => !e.closest('.tabs')) || it[0];
+    return it.find(e => !e.closest('.tabs')) || it[0];
+  };
+  /* po vykreslení obrazovky: obnov výber alebo vyber prvú vec */
+  const oRender = UI.render;
+  UI.render = function () {
+    const keep = Pad.on && !Pad._fresh && Pad.focus && document.body.contains(Pad.focus) && Pad.focus.closest('#view') ? Pad.sig(Pad.focus) : null;
+    const r = oRender.apply(this, arguments);
+    if (Pad.on && !Pad.layer()) {
+      const it = Pad.items();
+      const same = keep && it.find(e => Pad.sig(e) === keep);
+      Pad.setFocus(same || Pad.firstContent());
+    }
+    Pad._fresh = false;
+    return r;
+  };
+  const oModal = UI.modal;
+  UI.modal = function () {
+    const r = oModal.apply(this, arguments);
+    if (Pad.on) setTimeout(() => { if (Pad.layer()) Pad.setFocus(Pad.firstContent()); }, 30);
+    return r;
+  };
+  const oClose = UI.closeModal;
+  if (oClose) UI.closeModal = function () {
+    const r = oClose.apply(this, arguments);
+    if (Pad.on) setTimeout(() => { if (!Pad.valid(Pad.focus)) Pad.setFocus(Pad.firstContent()); }, 60);
+    return r;
+  };
+  const oAll = UI.closeAll;
+  UI.closeAll = function () {
+    const r = oAll.apply(this, arguments);
+    if (Pad.on) setTimeout(() => { if (!Pad.valid(Pad.focus)) Pad.setFocus(Pad.firstContent()); }, 60);
+    return r;
+  };
+})();
+
+/* ---------- Hráči v klube na šírku: filtre schované pod tlačidlom / L3 ---------- */
+(function () {
+  const orig = UI.screens.players;
+  if (!orig) return;
+  UI.screens.players = function () {
+    const h = orig.apply(this, arguments);
+    if (!Cons.on() || UI._showF) return h;
+    return h.replace('<div class="filters">', '<button class="btn sm ghost lk-ft" data-act="lkFilters">⚙ Filtre a zoradenie</button><div class="filters lk-hide">');
+  };
+  A.lkFilters = () => { UI._showF = !UI._showF; UI.refresh(); };
+  if (typeof Pad !== 'undefined') { const op = Pad.press; Pad.press = function (i) { if (i === 10 && UI.route === 'players' && !Pad.layer()) return A.lkFilters(); return op.apply(this, arguments); }; }
+})();
+
 /* ---------- štart ---------- */
 Cons.apply();
 setTimeout(Cons.apply, 800);
