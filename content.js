@@ -3,7 +3,8 @@
 
 const C = {};
 
-C.VERSION = '1.2.2';
+C.VERSION = '1.3.0';
+C.MATCH_COIN_MULT = 1.6; /* v1.3: mince sa zarábajú hraním */
 C.SAVE_VERSION = 1;
 C.PERIOD_MS = 30 * 60 * 1000;          // promo „týždeň“ = 30 minút
 C.REWARD_CYCLE_MS = 24 * 60 * 60 * 1000; // týždenné odmeny = 24 h

@@ -612,3 +612,38 @@ h2 { font-size: 26px; } h3 { font-size: 21px; } h4 { font-size: 17px; font-weigh
 .rat-h { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 4px 0 6px; text-align: left; }
 .hot-t { font-style: normal; color: var(--gold); font-weight: 700; }
 #hdr-cur .cur b { white-space: nowrap; }
+
+/* ===== v1.3 – online ===== */
+.cl-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 0; font-size: 13px; font-weight: 800; border-radius: 9px; }
+.cl-badge:empty { display: none; }
+.cl-badge.ok, .cl-badge.sync, .cl-badge.off, .cl-badge.err { width: 22px; height: 22px; background: var(--panel2); }
+.cl-badge.ok { color: var(--acc); } .cl-badge.sync { color: var(--acc2); animation: clspin 1.2s linear infinite; } .cl-badge.off { color: var(--mut); } .cl-badge.err { color: var(--bad); }
+@keyframes clspin { to { transform: rotate(360deg); } }
+.acc-hero { text-align: center; padding: 18px 6px 6px; } .acc-ico { font-size: 44px; color: var(--acc2); }
+.g-btn { background: #fff !important; color: #1f1f1f !important; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; }
+.acc-card { display: flex; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+.acc-card h3 { margin: 0; } .acc-card .pill { margin-top: 4px; display: inline-block; }
+.acc-av { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #04201a; font-weight: 900; font-size: 22px; display: flex; align-items: center; justify-content: center; flex: none; }
+.acc-av.sm { width: 36px; height: 36px; font-size: 16px; }
+.acc-row { display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #3ef0b414, #2cc6ff14); border: 1px solid #3ef0b444; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; cursor: pointer; }
+.acc-row > div:nth-child(2) { flex: 1; display: flex; flex-direction: column; } .acc-row svg { width: 16px; height: 16px; opacity: .6; }
+.gold-btn { background: linear-gradient(135deg, #f3c74d, #e0a92a) !important; color: #2a1d00 !important; margin-top: 10px; }
+.cl-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.cl-pick { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.cl-pick h4 { margin: 0; } .cl-pick .list { margin: 4px 0; padding-left: 16px; font-size: 13px; }
+.live-strip { display: flex; justify-content: space-between; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font-size: 12.5px; margin-bottom: 8px; color: var(--mut); }
+.live-strip b { color: var(--tx); } .live-strip span { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 0 #3ef0b4aa; animation: livep 1.6s infinite; display: inline-block; }
+@keyframes livep { 70% { box-shadow: 0 0 0 7px #3ef0b400; } 100% { box-shadow: 0 0 0 0 #3ef0b400; } }
+.news-card { background: linear-gradient(135deg, #2cc6ff1c, #3ef0b412); border: 1px solid #2cc6ff44; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.news-card h4 { margin: 4px 0 2px; } .news-card p { margin: 0; color: var(--mut); } .news-h { display: flex; justify-content: space-between; align-items: center; }
+.mx.sm { width: 24px; height: 24px; font-size: 12px; }
+.cloud-hint { display: flex; align-items: center; gap: 8px; } .cloud-hint span { flex: 1; }
+.pay-soon { background: #f3c74d14; border-color: #f3c74d44; }
+.bundle.soon { opacity: .55; filter: grayscale(.4); position: relative; }
+.bundle.soon::after { content: 'Čoskoro'; position: absolute; top: 6px; right: 6px; font-size: 10px; font-weight: 800; background: var(--gold); color: #2a1d00; border-radius: 6px; padding: 1px 5px; }
+.ad-res { margin-top: 6px; } .ad-hit { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.rep { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; } .rep.done { opacity: .5; } .rep p { margin: 6px 0; white-space: pre-wrap; }
+.row.between { justify-content: space-between; }
+.prose p { line-height: 1.5; font-size: 14px; } .prose a, .pad a { color: var(--acc2); }
+.err-t { color: var(--bad); min-height: 1em; }
