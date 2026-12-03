@@ -321,9 +321,17 @@ Voice.say = function (txt) {
   try {
     const u = new SpeechSynthesisUtterance(txt.replace(/GÓÓÓL!?/g, 'Góóól!').replace(/[–—]/g, ','));
     u.lang = 'sk-SK'; if (Voice.v || Voice.pick()) u.voice = Voice.v; u.rate = 1.08; u.pitch = 1.05;
+    try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch (e) {}
     speechSynthesis.speak(u);
   } catch (e) {}
 };
+/* iPhone pustí hlas až po ťuknutí – pri prvom ťuknutí ho „odomkneme“ */
+Voice.unlock = function () {
+  if (Voice._ul || !Voice.on()) return;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'sk-SK'; speechSynthesis.speak(u); Voice._ul = true; } catch (e) {}
+};
+document.addEventListener('click', Voice.unlock, true);
+document.addEventListener('touchend', Voice.unlock, true);
 Voice.event = e => { if (['goal', 'red'].includes(e.type) || (e.big && ['save', 'miss'].includes(e.type))) Voice.say(e.txt); };
 
 /* ---------- „Prečo si vyhral / prehral“ ---------- */
