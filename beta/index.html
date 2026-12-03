@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07131f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Football 27">
+<title>Football 27 BETA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2307131f%22/%3E%3Ctext x=%2232%22 y=%2244%22 font-size=%2232%22 font-weight=%22900%22 font-style=%22italic%22 text-anchor=%22middle%22 fill=%22%233ef0b4%22 font-family=%22Arial%22%3E27%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1.3.0">
+</head>
+<body>
+<div id="app">
+  <header id="hdr">
+    <button id="hdr-back" data-act="back" aria-label="Späť"></button>
+    <div id="hdr-title">Domov</div>
+    <div id="hdr-cur">
+      <span class="cur" data-act="go" data-r="store" data-a="coins"><i class="ico-coin"></i><b id="hdr-coins">0</b></span>
+      <span class="cur" data-act="go" data-r="store" data-a="fp"><i class="ico-fp"></i><b id="hdr-fp">0</b></span>
+      <span class="cur lvl" data-act="go" data-r="levels"><b id="hdr-lvl">1</b><i class="xpbar"><i id="hdr-xp"></i></i></span>
+    </div>
+  </header>
+  <main id="view"></main>
+  <nav id="nav">
+    <button data-act="tab" data-r="home" data-r2="home"><i>⌂</i><span>Domov</span><em id="nav-home-badge" class="nb"></em></button>
+    <button data-act="tab" data-r="play"><i>▶</i><span>Hrať</span></button>
+    <button data-act="tab" data-r="squad"><i>◫</i><span>Tím</span></button>
+    <button data-act="tab" data-r="transfers"><i>⇄</i><span>Prestupy</span><em id="nav-tr-badge" class="nb"></em></button>
+    <button data-act="tab" data-r="store"><i>🛒</i><span>Obchod</span><em id="nav-st-badge" class="nb"></em></button>
+    <button data-act="tab" data-r="club"><i>☰</i><span>Klub</span></button>
+  </nav>
+</div>
+<div id="modals"></div>
+<div id="toasts"></div>
+<div id="loading"><div class="logo-big">FOOTBALL<span>27</span></div><div class="load-track"><i id="load-bar"></i></div><p>Načítavam hráčov…</p></div>
+<script src="util.js?v=1.3.0"></script>
+<script src="content.js?v=1.3.0"></script>
+<script src="core.js?v=1.3.0"></script>
+<script src="sim.js?v=1.3.0"></script>
+<script src="features.js?v=1.3.0"></script>
+<script src="ui.js?v=1.3.0"></script>
+<script src="ui2.js?v=1.3.0"></script>
+<script src="ui3.js?v=1.3.0"></script>
+<script src="cloud.js?v=1.3.0"></script>
+</body>
+</html>
