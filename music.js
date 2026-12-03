@@ -68,7 +68,7 @@ Music.next = function (fade) {
   if (old && old.tr) { Music.ramp(old.g, 0, fade ? Music.XF : 0.4); const el = old.el; setTimeout(() => { if (Music.slots[Music.cur].el !== el) { el.pause(); } }, (fade ? Music.XF : 0.4) * 1000 + 100); }
   setTimeout(() => { Music.xfading = false; }, Music.XF * 1000 + 200);
   /* pripraviť ďalšiu do voľného slotu po prechode */
-  setTimeout(() => { if (old && Music.slots[Music.cur] === nw) { old.used = false; Music.load(old, Music.pick()); } }, Music.XF * 1000 + 600);
+  if (old) { old.used = true; Music._preT && clearTimeout(Music._preT); Music._preT = setTimeout(function pre() { if (Music.slots[Music.cur] !== nw) return; if (nw.el.currentTime < 15) { Music._preT = setTimeout(pre, 3000); return; } old.used = false; Music.load(old, Music.pick()); }, Music.XF * 1000 + 600); }
   Music.banner(nw.tr);
 };
 Music.tick = function () {
@@ -76,7 +76,7 @@ Music.tick = function () {
   const st = Music.set();
   const inMatch = !!(S.st && S.st.match && !S.st.match.applied && document.getElementById('match'));
   const talk = typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking;
-  const want = st.on && !document.hidden && !(inMatch && !st.match) && !U.$('#intro .io-go:not(.on)');
+  const want = st.on && !document.hidden && !U.$('#loading') && !(inMatch && !st.match) && !U.$('#intro .io-go:not(.on)');
   const target = want ? (st.vol / 100) * (talk ? 0.25 : 1) * (inMatch ? 0.6 : 1) : 0;
   if (Math.abs((Music._tg || 0) - target) > 0.001) { Music._tg = target; Music.ramp(Music.master, target, target > (Music._last || 0) ? 1.2 : 0.6); Music._last = target; }
   const cur = Music.slots[Music.cur];
@@ -85,15 +85,36 @@ Music.tick = function () {
   if (want && cur && cur.tr && !Music.xfading && cur.el.currentTime > 0 && cur.el.currentTime >= (cur.tr.e - Music.XF)) Music.next(true);
 };
 Music.unlock = function () {
-  if (Music.unlocked) return; if (!Music.init()) return;
+  if (Music.unlocked) { Music.wake(); return; }
+  if (U.$('#loading')) return; /* počas načítania hry nič nesťahuj */
+  if (!Music.init()) return;
   Music.unlocked = true;
   if (Music.ctx.state === 'suspended') Music.ctx.resume();
   /* iOS: prvé play() musí byť v ťuknutí */
   Music.slots.forEach(s => { const p = s.el.play(); if (p && p.catch) p.catch(() => {}); s.el.pause(); });
   Music.playing = false; Music.tick();
 };
+/* iOS po návrate z pozadia / zamknutí „uspí“ zvuk – každé ťuknutie ho prebudí */
+Music.wake = function () {
+  if (!Music.ctx) return;
+  if (Music.ctx.state !== 'running') { try { Music.ctx.resume(); } catch (e) {} }
+  const cur = Music.slots[Music.cur];
+  if (Music.playing && cur && cur.tr && cur.el.paused) { const p = cur.el.play(); if (p && p.catch) p.catch(() => {}); }
+};
+/* strážca: ak pesnička stojí (sieť, iOS), skúsi ju rozbehnúť, inak preskočí */
+Music.guard = function () {
+  if (!Music.ctx || !Music.playing || Music.xfading) { Music._stall = 0; return; }
+  const cur = Music.slots[Music.cur]; if (!cur || !cur.tr) return;
+  if (Music.ctx.state !== 'running') { try { Music.ctx.resume(); } catch (e) {} }
+  const t = cur.el.currentTime;
+  if (Math.abs(t - (Music._lt || 0)) < 0.05) Music._stall = (Music._stall || 0) + 1; else Music._stall = 0;
+  Music._lt = t;
+  if (Music._stall === 2 && cur.el.paused) { const p = cur.el.play(); if (p && p.catch) p.catch(() => {}); }
+  if (Music._stall >= 8) { Music._stall = 0; cur.used = true; Music.next(true); }
+};
+setInterval(Music.guard, 1000);
 ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, Music.unlock, { capture: true, passive: true }));
-document.addEventListener('visibilitychange', () => { if (Music.ctx) { if (document.hidden) { Music.slots.forEach(s => s.el.pause()); Music.playing = false; Music._tg = -1; } else { Music.ctx.resume && Music.ctx.resume(); Music.tick(); } } });
+document.addEventListener('visibilitychange', () => { if (Music.ctx) { if (document.hidden) { Music.slots.forEach(s => s.el.pause()); Music.playing = false; Music._tg = -1; } else { Music.ctx.resume && Music.ctx.resume(); Music._tg = -1; Music.tick(); } } });
 setInterval(Music.tick, 250);
 
 /* pásik „Práve hrá“ */

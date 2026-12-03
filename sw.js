@@ -1,8 +1,8 @@
 /* Football 27 – service worker
-   Vlastné súbory: najprv internet (aby sa updaty prejavili hneď), bez internetu z cache.
+   Súbory s verziou (?v=): hneď z cache (rýchly štart). index.html: internet max 3,5 s, inak cache.
    Písma a vlajky: z cache, na pozadí sa obnovia. */
-const CACHE = 'f27-v1.6.4';
-const CORE = ['./', 'index.html', 'style.css?v=1.6.4', 'util.js?v=1.6.4', 'content.js?v=1.6.4', 'core.js?v=1.6.4', 'sim.js?v=1.6.4', 'features.js?v=1.6.4', 'ui.js?v=1.6.4', 'ui2.js?v=1.6.4', 'ui3.js?v=1.6.4', 'match2.js?v=1.6.4', 'cloud.js?v=1.6.4', 'online.js?v=1.6.4', 'wow.js?v=1.6.4', 'pad.js?v=1.6.4', 'console.js?v=1.6.4', 'intro.js?v=1.6.4', 'music.js?v=1.6.4', 'img/intro-michal.jpg', 'players.json?v=fc27-20260912', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
+const CACHE = 'f27-v1.6.5';
+const CORE = ['./', 'index.html', 'style.css?v=1.6.5', 'util.js?v=1.6.5', 'content.js?v=1.6.5', 'core.js?v=1.6.5', 'sim.js?v=1.6.5', 'features.js?v=1.6.5', 'ui.js?v=1.6.5', 'ui2.js?v=1.6.5', 'ui3.js?v=1.6.5', 'match2.js?v=1.6.5', 'cloud.js?v=1.6.5', 'online.js?v=1.6.5', 'wow.js?v=1.6.5', 'pad.js?v=1.6.5', 'console.js?v=1.6.5', 'intro.js?v=1.6.5', 'music.js?v=1.6.5', 'img/intro-michal.jpg', 'players.json?v=fc27-20260912', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
 const EXT = ['fonts.googleapis.com', 'fonts.gstatic.com', 'flagcdn.com'];
 
 self.addEventListener('install', e => {
@@ -25,8 +25,18 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return;
   if (url.pathname.includes('/music/')) return; /* hudba: priamo zo siete (Range požiadavky pre prehrávač) */
-  e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => {
-    if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); }
-    return r;
-  }).catch(() => caches.match(req, { ignoreSearch: false }).then(hit => hit || caches.match(req, { ignoreSearch: true })).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined))));
+  const fromCache = () => caches.match(req, { ignoreSearch: false }).then(hit => hit || caches.match(req, { ignoreSearch: true })).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined));
+  const save = r => { if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; };
+  /* súbory s verziou (?v=) sa nemenia → hneď z cache, bez čakania na internet */
+  if (url.search.includes('v=') || /\.(png|jpg|webmanifest)$/.test(url.pathname)) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(save)));
+    return;
+  }
+  /* stránka (index.html): najprv internet, ale najviac 3,5 s – potom z cache (slabý signál) */
+  e.respondWith(new Promise(resolve => {
+    let done = false;
+    const t = setTimeout(() => { fromCache().then(hit => { if (hit && !done) { done = true; resolve(hit); } }); }, 3500);
+    fetch(req, { cache: 'no-cache' }).then(save).then(r => { if (!done) { done = true; clearTimeout(t); resolve(r); } })
+      .catch(() => fromCache().then(hit => { if (!done) { done = true; clearTimeout(t); resolve(hit || Response.error()); } }));
+  }));
 });
