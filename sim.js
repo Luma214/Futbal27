@@ -276,7 +276,7 @@ Modes.finish = function () {
       for (const [e, n] of evs) { const r = Evo.progress(u, e, n); if (r && r.lvlUp) out.notes.push('Evolúcia: ' + r.n + (r.done ? ' – dokončená!' : ' – nová úroveň!')); }
     });
   }
-  const R = (c, xp) => { out.rew = out.rew.concat(S.grant({ coins: c })); S.addXp(xp); out.coins = c; out.xp = xp; };
+  const R = (c, xp) => { c = Math.round(c * (C.MATCH_COIN_MULT || 1) / 10) * 10; out.rew = out.rew.concat(S.grant({ coins: c })); S.addXp(xp); out.coins = c; out.xp = xp; };
   if (m.mode === 'sb') {
     const d = C.SB_DIFF[m.ctx.diff];
     const pts = Math.round(d.w * (result === 'W' ? 1 : result === 'D' ? 0.45 : 0.15) + Math.max(0, gf - ga) * 12);

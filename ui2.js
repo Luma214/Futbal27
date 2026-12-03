@@ -7,7 +7,7 @@
 UI.sel = null;
 UI.persp = function (x, y) { // perspektíva ihriska
   const t = y / 100;
-  return [50 + (x - 50) * (0.74 + 0.26 * t), 5 + y * 0.88];
+  return [50 + (x - 50) * (0.88 + 0.12 * t), -2 + y * 1.0];
 };
 UI.screens.squad = function () {
   const sq = S.squad();
@@ -32,7 +32,7 @@ UI.screens.squad = function () {
     '<div class="row gap sq-btns"><button class="btn sm ghost" data-act="autoSquad">Generátor tímu</button>' +
     ['att', 'bal', 'def'].map(t => '<button class="btn sm ' + ((sq.tac || 'bal') === t ? '' : 'ghost') + '" data-act="setTac" data-t="' + t + '">' + ({ att: 'Útočná', bal: 'Vyrovnaná', def: 'Obranná' })[t] + '</button>').join('') + '</div></div>' +
     '<div class="pitch3d"><div class="turf"><div class="pitch-lines"></div></div>' + pitch + '</div>' + selBar +
-    '<div class="bench-h"><h4>Náhradníci</h4><span class="muted small">Potiahni hráča prstom alebo ťukni a vyber miesto</span></div><div class="bench">' + bench + '</div><div style="height:20px"></div>';
+    '<div class="bench-h"><h4>Náhradníci</h4><span class="muted small">Potiahni alebo ťukni a vyber miesto</span></div><div class="bench">' + bench + '</div><div style="height:20px"></div>';
 };
 A.slotTap = function (d) {
   const sq = S.squad();
@@ -164,7 +164,7 @@ UI.screens.market = function () {
   let res = '';
   if (UI.mres) {
     res = '<div class="sec-h"><h4>Výsledky (' + UI.mres.length + ')</h4><button class="btn sm ghost" data-act="mSearch">Obnoviť</button></div>' +
-      (UI.mres.length ? UI.mres.map((l, i) => { const c = Cards.get(l.k); return '<div class="irow" data-act="mBuyInfo" data-i="' + i + '">' + UI.card(c, 'xs') + '<div class="ir-main"><div class="ir-n">' + U.esc(c.n) + ' <span class="muted small">' + Cards.edName(c) + '</span></div><div class="ir-s">' + U.clubBadge(c.club, 'crest-sm') + U.flag(c.nat) + ' <span class="muted small">Končí o ' + U.time(l.exp) + '</span></div></div><div class="ir-r"><div class="bin">' + UI.coin + U.fmt(l.bin) + '</div><span class="muted small">Okamžite</span></div></div>'; }).join('') : '<div class="empty">Nič sa nenašlo. Uprav filtre.</div>');
+      (UI.mres.length ? UI.mres.map((l, i) => { const c = Cards.get(l.k); return '<div class="irow" data-act="mBuyInfo" data-i="' + i + '">' + UI.card(c, 'xs') + '<div class="ir-main"><div class="ir-n">' + U.esc(c.n) + ' <span class="muted small">' + Cards.edName(c) + '</span></div><div class="ir-s">' + U.clubBadge(c.club, 'crest-sm') + U.flag(c.nat) + ' <span class="muted small">Končí za ' + U.time(l.exp) + '</span></div></div><div class="ir-r"><div class="bin">' + UI.coin + U.fmt(l.bin) + '</div><span class="muted small">Okamžite</span></div></div>'; }).join('') : '<div class="empty">Nič sa nenašlo. Uprav filtre.</div>');
   }
   return '<div class="pad"><div class="mf">' +
     '<input class="inp full" placeholder="Meno hráča" value="' + U.esc(f.name) + '" data-mf="name">' +
@@ -458,9 +458,10 @@ UI.matchEnd = function () {
   const won = out.result === 'W' || (res.pens && res.pens[0] > res.pens[1]);
   const motmC = res.motm.t === 0 ? Cards.get(m.home.keys[res.motm.i]) : Cards.get(m.away.keys[res.motm.i]);
   const rat = m.home.keys.map((k, i) => (k ? [Cards.get(k), res.ratings[0][i], res.pl[0][i]] : null)).filter(Boolean).sort((a, b) => b[1] - a[1]);
-  U.$('#mt-end').innerHTML = '<div class="mt-res ' + (won ? 'win' : out.result === 'D' ? 'draw' : 'loss') + '"><h2>' + (won ? 'VÝHRA' : out.result === 'D' ? 'REMÍZA' : 'PREHRA') + '</h2>' + pens +
+  U.$('#mt-end').innerHTML = '<div class="mt-res ' + (won ? 'win' : out.result === 'D' ? 'draw' : 'loss') + '"><h2>' + (won ? 'VÝHRA' : out.result === 'D' ? 'REMÍZA' : 'PREHRA') + '</h2>' +
+    '<div class="mt-fs"><span>' + U.esc(m.home.name) + '</span><b>' + res.score[0] + ' : ' + res.score[1] + '</b><span>' + U.esc(m.away.name) + '</span></div>' + pens +
     (motmC ? '<div class="motm">Hráč zápasu: <b>' + U.esc(motmC.n) + '</b> (' + res.motm.v.toFixed(1) + ')</div>' : '') +
-    '<div class="rat-list">' + rat.map(([c, v, p]) => '<div class="rat"><span>' + U.esc(c.n) + (p.g ? ' ' + U.ico('ball') + '' + (p.g > 1 ? '×' + p.g : '') : '') + (p.a ? ' A' + (p.a > 1 ? '×' + p.a : '') : '') + '</span><b class="r' + Math.floor(v) + '">' + v.toFixed(1) + '</b></div>').join('') + '</div>' +
+    '<div class="rat-h">Známky – ' + U.esc(m.home.name) + '</div><div class="rat-list">' + rat.map(([c, v, p]) => '<div class="rat"><span>' + U.esc(c.n) + (p.g ? ' ' + U.ico('ball') + '' + (p.g > 1 ? '×' + p.g : '') : '') + (p.a ? ' A' + (p.a > 1 ? '×' + p.a : '') : '') + '</span><b class="r' + Math.floor(v) + '">' + v.toFixed(1) + '</b></div>').join('') + '</div>' +
     '<div class="rew-box">' + (out.coins ? '<div>' + UI.coin + ' +' + U.fmt(out.coins) + '</div>' : '') + (out.xp ? '<div>+' + out.xp + ' XP</div>' : '') + (out.rew || []).filter(x => !/mincí$/.test(x)).map(x => '<div>' + U.ico('gift') + ' ' + U.esc(x) + '</div>').join('') + (out.notes || []).map(n => '<div class="note">' + U.esc(n) + '</div>').join('') + '</div>' +
     '<button class="btn wide big" data-act="matchClose">Pokračovať</button></div>';
   setTimeout(() => { const e = U.$('#mt-end'); if (e) e.scrollIntoView({ behavior: 'smooth' }); }, 100);
@@ -603,7 +604,7 @@ UI.screens.obj = function (tab) {
   const cnt = k => (k === 'found' ? C.FOUNDATIONS.filter(f => !o.foundClaimed[f.id] && (o.found[f.id] || 0) >= f.t).length : k === 'daily' ? C.DAILY.filter(d => !o.daily.claimed[d.id] && (o.daily.prog[d.id] || 0) >= d.t).length : o.weekly.list.filter(w => !o.weekly.claimed[w.id] && (o.weekly.prog[w.id] || 0) >= w.t).length);
   return '<div class="tabs">' + [['daily', 'Denné'], ['weekly', 'Týždenné'], ['found', 'Začiatok']].map(([k, n]) => '<button class="' + (k === tab ? 'on' : '') + '" data-act="go" data-r="obj" data-a="' + k + '">' + n + (cnt(k) ? ' <i class="dot">' + cnt(k) + '</i>' : '') + '</button>').join('') + '</div><div class="pad">' + body + '</div>';
 };
-A.objClaim = function (d) { const got = Obj.claim(d.k, d.id); if (got) { S.notify(); UI.toast('Získané: ' + got.join(', '), 'ok'); UI.refresh(); } };
+A.objClaim = function (d) { const got = Obj.claim(d.k, d.id); if (got) { S.notify(); Snd.coin(); UI.toast('Získané: ' + got.join(', '), 'ok'); UI.refresh(); } };
 
 /* =====================================================================
    EVOLÚCIE
@@ -661,7 +662,7 @@ UI.screens.gallery = function (tab, setId) {
     body = '<p>Žetóny: <b>' + g.tokens + '</b></p>' + C.GALLERY_STORE.map(s => '<div class="rew-row"><b>' + U.esc(s.n) + '</b><button class="btn sm" data-act="galBuy" data-id="' + s.id + '">' + s.cost + ' žetónov</button></div>').join('');
   } else {
     body = '<div class="gal-head"><div class="big-num">' + Gallery.level() + '</div><div><b>Úroveň galérie</b><div class="muted small">' + g.tokens + ' žetónov · skóre ' + g.score + '</div></div></div>' +
-      C.GALLERY_SETS.map(s => { const n = Gallery.setCards(s).length; return '<div class="rew-row" data-act="go" data-r="gallery" data-a="set|' + s.id + '"><b>' + U.esc(s.n) + '</b><span>' + Math.min(11, n) + '/11 ' + (g.grades[s.id] ? '<span class="grade g' + g.grades[s.id] + '">' + g.grades[s.id] + '</span>' : '') + ' ›</span></div>'; }).join('');
+      C.GALLERY_SETS.map(s => { const n = Gallery.setCards(s).length; return '<div class="rew-row" data-act="go" data-r="gallery" data-a="set|' + s.id + '"><b>' + U.esc(s.n) + '</b><span>' + (Gallery.isReady(s) ? '<span class="pill hot">Pripravené</span> ' : '') + Math.min(11, n) + '/11 ' + (g.grades[s.id] ? '<span class="grade g' + g.grades[s.id] + '">' + g.grades[s.id] + '</span>' : '') + ' ›</span></div>'; }).join('');
   }
   return '<div class="tabs">' + [['sets', 'Sady'], ['store', 'Obchod so žetónmi']].map(([k, n]) => '<button class="' + (k === tab || (tab === 'set' && k === 'sets') ? 'on' : '') + '" data-act="go" data-r="gallery" data-a="' + k + '">' + n + '</button>').join('') + '</div><div class="pad">' + body + '</div>';
 };
@@ -725,6 +726,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   if (UI._suppressClick && Date.now() - UI._suppressClick < 400) { e.preventDefault(); return; }
+  if (typeof Snd !== 'undefined') Snd.tap();
   const fn = A[el.dataset.act];
   if (!fn) return;
   e.preventDefault();
@@ -734,6 +736,10 @@ document.addEventListener('click', e => {
 UI.tick = function () {
   if (!S.st || !S.st.started) return;
   const sold = Market.process();
+  if (sold.length) Snd.coin();
+  const bm = Bid.process();
+  for (const b of bm) { UI.toast(b.t === 'won' ? 'Vyhral si aukciu: ' + U.esc(b.n) + ' za ' + U.fmt(b.p) : 'Prehodili ťa: ' + U.esc(b.n), b.t === 'won' ? 'ok' : 'err'); if (b.t === 'won') Snd.coin(); }
+  if (bm.length) { S.notify(); if (['watch', 'transfers'].includes(UI.route)) UI.refresh(); }
   for (const s of sold) UI.toast('Predané: ' + U.esc(s.n) + ' za ' + U.fmt(s.price) + ' (+' + U.fmt(s.net) + ')', 'ok');
   Obj.refresh();
   const msgs = Modes.cycleCheck();
@@ -763,7 +769,8 @@ UI.init = async function () {
   Obj.refresh();
   const away = Date.now() - (S.st.lastSeen || Date.now());
   const sold = Market.process();
-  const msgs = Modes.cycleCheck();
+  const bmsg = Bid.process();
+  const msgs = Modes.cycleCheck().concat(bmsg.map(b => b.t === 'won' ? 'Vyhral si aukciu: ' + b.n + ' za ' + U.fmt(b.p) + ' (je v Nepriradených)' : 'Prehodili ťa v aukcii: ' + b.n));
   S.save();
   UI.go('home', [], true);
   if (S.st.match && !S.st.match.applied) UI.showMatch();
@@ -771,6 +778,7 @@ UI.init = async function () {
   if (sold.length || msgs.length) {
     UI.modal('<h3>Kým si bol preč' + (away > 60000 ? ' (' + U.time(away) + ')' : '') + '</h3>' + (sold.length ? '<p><b>Predané na trhu:</b></p><ul class="list">' + sold.map(s => '<li>' + U.esc(s.n) + ' – ' + U.fmt(s.price) + ' (+' + U.fmt(s.net) + ' po dani)</li>').join('') + '</ul>' : '') + msgs.map(m => '<p>' + U.esc(m) + '</p>').join('') + '<button class="btn wide" data-act="mclose">OK</button>', { cls: 'sm' });
   }
+  else if (UI.backupCheck) setTimeout(UI.backupCheck, 1500);
   S.listeners.push(() => UI.updateHeader());
   setInterval(UI.tick, 1000);
 };
