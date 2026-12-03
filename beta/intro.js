@@ -1,20 +1,25 @@
 /* =====================================================================
-   Football 27 – Úvodná obrazovka veľkého updatu (v1.6.3)
+   Football 27 – Úvodná obrazovka updatu (od v1.6.3, od v1.7 pri každom update)
    Tma → svetlo reflektora → logo → fotka autora → VEĽKÝ UPDATE 1.3–1.6
    → 4 karty noviniek → HRAŤ. Raz pre každého hráča, znova v „O hre“.
    ===================================================================== */
 'use strict';
 const Intro = {
-  ID: 'big13-16',
   IMG: 'img/intro-michal.jpg',
-  ITEMS: [
-    ['☁️', '1.3', 'Účet Google a cloud save'],
-    ['⚽', '1.4', 'Zápas 2.0 a slovenský komentár'],
-    ['🌐', '1.5', 'Online zápasy a rebríček'],
-    ['🎮', '1.6', 'Ovládač, walkouty, konzolový režim']
-  ],
+  /* novinky ku každému updatu – úvod sa ukáže raz po každej verzii, ktorá tu má záznam */
+  NOTES: {
+    '1.7.0': { t: 'NOVÝ VZHĽAD', items: [
+      ['🏟️', 'Vzhľad', 'Štadión, sklenené panely, záložky hore'],
+      ['🎁', 'Balíčky', 'Tunel, zástavy a žiariaca karta ako vo FIFA'],
+      ['📦', 'Nové predmety', 'Ponechať, na trh, rýchly predaj'],
+      ['📋', 'Úlohy a Tím', 'Úlohy s odmenou, veľká formácia']
+    ] }
+  },
   el: null, timers: [], done: false
 };
+Intro.ver = () => C.VERSION;
+Intro.note = () => Intro.NOTES[C.VERSION] || Intro.NOTES[Object.keys(Intro.NOTES).pop()];
+Intro.ID = 'u' + C.VERSION;
 Intro.isBeta = () => /\/beta\//.test(location.pathname);
 Intro.img = () => (Intro.isBeta() ? '../' : '') + Intro.IMG;
 
@@ -105,8 +110,8 @@ Intro.show = function () {
   el.innerHTML =
     '<div class="io-ph"><img src="' + Intro.img() + '" alt=""></div><div class="io-glow"></div>' + pts +
     '<div class="io-beam"></div><div class="io-logo">FOOTBALL<b>27</b></div>' +
-    '<div class="io-hero"><small>VEĽKÝ UPDATE</small><big>1.3 – 1.6</big></div>' +
-    '<div class="io-cards">' + Intro.ITEMS.map(x => '<div class="io-c"><i>' + x[0] + '</i><div><b>' + x[1] + '</b><span>' + U.esc(x[2]) + '</span></div></div>').join('') + '</div>' +
+    '<div class="io-hero"><small>UPDATE ' + U.esc(C.VERSION.replace(/\.0$/, '')) + '</small><big>' + U.esc(Intro.note().t) + '</big></div>' +
+    '<div class="io-cards">' + Intro.note().items.map(x => '<div class="io-c"><i>' + x[0] + '</i><div><b>' + U.esc(x[1]) + '</b><span>' + U.esc(x[2]) + '</span></div></div>').join('') + '</div>' +
     '<button class="io-go"><kbd>✕</kbd>HRAŤ</button><div class="io-skip">Ťukni pre preskočenie</div>';
   document.body.appendChild(el);
   Intro.el = el; Intro.done = false; Intro.timers = [];
@@ -162,7 +167,7 @@ A.introShow = () => Intro.show();
   const orig = UI.screens.about;
   UI.screens.about = function () {
     const h = orig.apply(this, arguments);
-    return h.replace('<h4>Požiadavky</h4>', '<p><button class="btn ghost sm" data-act="introShow">▶ Úvod veľkého updatu</button></p><h4>Požiadavky</h4>');
+    return h.replace('<h4>Požiadavky</h4>', '<p><button class="btn ghost sm" data-act="introShow">▶ Úvod posledného updatu</button></p><h4>Požiadavky</h4>');
   };
 })();
 
@@ -171,7 +176,7 @@ setTimeout(function introBoot() {
   if (!S.st || !S.st.started || U.$('#loading')) return setTimeout(introBoot, 600);
   const isNew = !S.st.tut && !((S.st.stats && S.st.stats.matches) > 0) && !(S.st.lvl > 1);
   if (Intro.isBeta()) { if (!isNew) Intro.show(); return; }
-  if (S.st.introSeen === Intro.ID) return;
+  if (!Intro.NOTES[C.VERSION] || S.st.introSeen === Intro.ID) return;
   S.st.introSeen = Intro.ID; S.save();
   if (!isNew) Intro.show();
 }, 700);
