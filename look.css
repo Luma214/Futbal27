@@ -272,8 +272,8 @@ html.cons #hdr .cur { padding: 2px 7px; font-size: 12px; }
 html.cons #hdr .cur[data-a="fp"] { display: none; }
 html.cons #view { grid-column: 1 / -1; grid-row: 2; min-height: 0; }
 html.cons .tabs { padding-top: 6px; }
-html.cons #np-bar { left: auto; right: calc(12px + var(--safe-r, 0px)); bottom: auto; top: calc(48px + var(--safe-t)); transform: translateX(140%); padding: 5px 10px 5px 8px; }
-html.cons #np-bar.on { transform: none; }
+html.cons #np-bar#np-bar { left: auto; right: calc(12px + var(--safe-r, 0px)); bottom: auto; top: calc(48px + var(--safe-t)); transform: translateX(140%); padding: 5px 10px 5px 8px; }
+html.cons #np-bar#np-bar.on { transform: none; }
 html.cons #np-bar b { font-size: 14px; } html.cons #np-bar i { font-size: 16px; }
 /* okná na šírku: kompaktné */
 html.cons .modal-box { max-width: min(860px, 94vw); max-height: calc(100vh - 16px - var(--safe-t)); }
@@ -381,3 +381,22 @@ html.cons .modal-in:has(> .cd-top) > .cd-top { grid-column: 1; grid-row: 1 / spa
 html.cons .cd-top .cd-card .fc { font-size: 14px; }
 html.cons .cd-top .cd-name { font-size: 20px; margin: 6px 0 4px; }
 html.cons .modal-in:has(> .cd-top) > .dtabs { position: sticky; top: 0; z-index: 3; background: #0b1a28; padding: 4px 0; }
+
+/* =====================================================================
+   v1.8.4 – výber hráča s filtrami (SBC, Tím)
+   ===================================================================== */
+.cp-chips { margin: 4px 0 6px; } .cp-chips .chip { font-size: 12px; padding: 6px 10px; }
+.cp-filters { display: none; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+.cp-filters.open { display: grid; }
+html.cons .cp-filters { grid-template-columns: repeat(5, 1fr); }
+.cp-f { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .cp-f span { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #93a8b8; }
+.cp-f .inp, .cp-sort .inp { padding: 6px 6px; font-size: 13px; }
+.cp-bar { gap: 8px; margin: 2px 0 6px; flex-wrap: wrap; } .cp-sort { flex: 1; min-width: 140px; }
+.cp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px 6px; padding: 6px 4px; }
+html.cons .cp-grid { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
+.cp-c { display: flex; flex-direction: column; align-items: center; cursor: pointer; border-radius: 6px; padding: 2px; }
+.cp-c .fc { font-size: 6.2px; }
+.cp-d { display: flex; flex-direction: column; align-items: center; font-size: 10.5px; font-weight: 600; margin-top: 3px; line-height: 1.2; color: #cfdbe4; }
+html.pad-on .cp-c.pad-focus { outline: none !important; box-shadow: none !important; background: rgba(62, 240, 180, .1) !important; }
+html.pad-on .cp-c.pad-focus .fc { filter: drop-shadow(0 0 .45em var(--acc)) !important; transform: scale(1.06); }
+.cp-pages { justify-content: center; margin: 8px 0; }
