@@ -365,7 +365,7 @@ Sim.why = function (m) {
     const st = S.st.settings;
     const voice = '<h4>Hlasový komentár</h4><p class="muted small">Telefón prečíta góly a veľké šance po slovensky.' + (Voice.ok ? (Voice.pick() ? ' Hlas: ' + U.esc(Voice.v.name) + '.' : ' Slovenský hlas sa nenašiel – na iPhone: Nastavenia → Prístupnosť → Hovorený obsah → Hlasy → Slovenčina → Laura (vylepšený).') : ' Tento prehliadač hlas nepodporuje.') + '</p><div class="row gap"><button class="btn ' + (st.voice ? '' : 'ghost') + '" data-act="setVoice" data-v="1">Zapnutý</button><button class="btn ' + (st.voice ? 'ghost' : '') + '" data-act="setVoice" data-v="0">Vypnutý</button></div>';
     const lite = '<h4>Úsporný režim</h4><p class="muted small">Menej animácií a efektov – plynulejšie na slabších telefónoch.' + (UI.liteAuto ? ' Odporúčaný pre tento telefón.' : '') + '</p><div class="row gap"><button class="btn ' + (UI.isLite() ? '' : 'ghost') + '" data-act="setLite" data-v="1">Zapnutý</button><button class="btn ' + (UI.isLite() ? 'ghost' : '') + '" data-act="setLite" data-v="0">Vypnutý</button></div>';
-    return html.replace('<h4>Pomoc</h4>', voice + lite + '<h4>Pomoc</h4>');
+    return html.includes('<h4>Pomoc</h4>') ? html.replace('<h4>Pomoc</h4>', voice + lite + '<h4>Pomoc</h4>') : html.replace('<h4>Nebezpečná zóna</h4>', voice + lite + '<h4>Nebezpečná zóna</h4>');
   };
 })();
 A.setVoice = function (d) { S.st.settings.voice = d.v === '1'; S.notify(); if (S.st.settings.voice) { Voice.pick(); Voice.say('Hlasový komentár je zapnutý.'); } UI.refresh(); };
