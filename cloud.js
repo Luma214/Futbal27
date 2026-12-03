@@ -48,7 +48,7 @@ Cloud.fetch = async function (path, opt) {
 Cloud.rpc = (fn, args, opt) => Cloud.fetch('/rest/v1/rpc/' + fn, Object.assign({ method: 'POST', body: args || {} }, opt || {}));
 
 /* ---------- prihlásenie (Google, bez externých knižníc) ---------- */
-Cloud.redirectUrl = () => location.origin + location.pathname;
+Cloud.redirectUrl = () => location.origin + location.pathname + '?login=' + Date.now(); /* nový odkaz = Safari nevezme starú verziu z cache */
 Cloud.login = function () {
   try { sessionStorage.setItem('f27_login', '1'); } catch (e) {}
   if (S.st) S.save();
@@ -58,7 +58,7 @@ Cloud.readRedirect = function () {
   const h = location.hash || '';
   if (h.indexOf('access_token=') < 0 && h.indexOf('error=') < 0) return null;
   const p = new URLSearchParams(h.slice(1));
-  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]login=\d+/, '')); } catch (e) {}
   if (p.get('error')) return { error: p.get('error_description') || p.get('error') };
   return { access_token: p.get('access_token'), refresh_token: p.get('refresh_token'), expires_at: Date.now() + (+p.get('expires_in') || 3600) * 1000 };
 };
