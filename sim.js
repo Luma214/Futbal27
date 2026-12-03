@@ -233,16 +233,16 @@ Modes.start = function (mode, opp, ctx) {
   }
   S.st.match = {
     mode, ctx: ctx || {}, startAt: Date.now(), rush: mode === 'rush',
-    home: { name: home.name, club: home.club, f: home.f, keys: home.keys, uids: home.uids || null, slots: home.slots || null },
-    away: { name: opp.name, club: opp.club, f: opp.f, keys: opp.keys, slots: opp.slots || null, boost: opp.boost || 0 },
-    res, applied: false
+    home: { name: home.name, club: home.club, f: home.f, keys: home.keys, uids: home.uids || null, slots: home.slots || null, tac: home.tac || 'bal', user: !!home.user, bench: (home.user && S.squad().bench || []).filter(u => u && S.item(u)) },
+    away: { name: opp.name, club: opp.club, f: opp.f, keys: opp.keys, slots: opp.slots || null, boost: opp.boost || 0, ai: !!opp.ai, style: res.style || opp.style || null },
+    seed, res, applied: false, subs: [], tacLog: []
   };
   S.save();
   return { ok: true };
 };
 Modes.finish = function () {
   const m = S.st.match;
-  if (!m || m.applied) return null;
+  if (!m || m.applied || m.pausedAt) return null;
   if (Date.now() < m.startAt + Sim.dur(m)) return null;
   m.applied = true;
   const [gf, ga] = m.res.score;

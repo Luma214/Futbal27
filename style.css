@@ -647,3 +647,20 @@ h2 { font-size: 26px; } h3 { font-size: 21px; } h4 { font-size: 17px; font-weigh
 .row.between { justify-content: space-between; }
 .prose p { line-height: 1.5; font-size: 14px; } .prose a, .pad a { color: var(--acc2); }
 .err-t { color: var(--bad); min-height: 1em; }
+
+/* ===== v1.4 – Zápas 2.0 ===== */
+.mt-btns { display: flex; gap: 6px; } .mt-pz { color: var(--acc2) !important; }
+.mt-live { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; padding: 4px 14px 10px; }
+.lr { display: flex; align-items: center; gap: 6px; font-size: 12.5px; } .lr-p { width: 26px; color: var(--mut); font-size: 11px; } .lr-n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-info { opacity: .7; } .fe-sub, .fe-tac { color: var(--acc2); }
+.pause-h { display: flex; justify-content: space-between; align-items: baseline; } .pause-h h3 { margin: 0; }
+.sub-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; max-height: 38vh; overflow: auto; }
+.sub-row { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 9px; background: var(--panel); border: 1px solid var(--line); cursor: pointer; font-size: 13.5px; }
+.sub-row.sel { border-color: var(--acc); background: #3ef0b41a; } .sub-row.off { opacity: .45; cursor: default; }
+.sub-pos { width: 32px; color: var(--mut); font-size: 11px; font-weight: 700; } .sub-n { flex: 1; } .sub-ovr { font-weight: 800; color: var(--gold); width: 24px; text-align: right; }
+.tac-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+.why { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 10px 0; }
+.why ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.45; } .rat.subbed { opacity: .65; }
+/* úsporný režim */
+html.lite *, html.lite *::before, html.lite *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.lite .hb, html.lite .modal-box, html.lite .fc { box-shadow: none !important; }

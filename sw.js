@@ -1,8 +1,8 @@
 /* Football 27 – service worker
    Vlastné súbory: najprv internet (aby sa updaty prejavili hneď), bez internetu z cache.
    Písma a vlajky: z cache, na pozadí sa obnovia. */
-const CACHE = 'f27-v1.3.0';
-const CORE = ['./', 'index.html', 'style.css?v=1.3.0', 'util.js?v=1.3.0', 'content.js?v=1.3.0', 'core.js?v=1.3.0', 'sim.js?v=1.3.0', 'features.js?v=1.3.0', 'ui.js?v=1.3.0', 'ui2.js?v=1.3.0', 'ui3.js?v=1.3.0', 'cloud.js?v=1.3.0', 'players.json?v=fc27-20260912', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
+const CACHE = 'f27-v1.4.0';
+const CORE = ['./', 'index.html', 'style.css?v=1.4.0', 'util.js?v=1.4.0', 'content.js?v=1.4.0', 'core.js?v=1.4.0', 'sim.js?v=1.4.0', 'features.js?v=1.4.0', 'ui.js?v=1.4.0', 'ui2.js?v=1.4.0', 'ui3.js?v=1.4.0', 'match2.js?v=1.4.0', 'cloud.js?v=1.4.0', 'players.json?v=fc27-20260912', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
 const EXT = ['fonts.googleapis.com', 'fonts.gstatic.com', 'flagcdn.com'];
 
 self.addEventListener('install', e => {
