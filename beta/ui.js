@@ -597,7 +597,7 @@ UI.screens.cons = function () {
 UI.screens.stats = function () {
   const s = S.st.stats;
   const rows = [['Zápasy', s.matches], ['Výhry', s.wins], ['Remízy', s.draws], ['Prehry', s.losses], ['Strelené góly', s.gf], ['Inkasované góly', s.ga], ['Otvorené balíčky', s.packs], ['Dokončené SBC', s.sbc], ['Predané na trhu', s.sold], ['Kúpené na trhu', s.bought], ['Kariet v zbierke', Object.keys(S.st.owned).length], ['Najvyššia divízia', C.DIVISIONS[S.st.rivals.best].n]];
-  return '<div class="pad"><table class="kv big">' + rows.map(r => '<tr><td>' + r[0] + '</td><td><b>' + U.fmt(r[1]) + '</b></td></tr>').join('') + '</table></div>';
+  return '<div class="pad"><table class="kv big">' + rows.map(r => '<tr><td>' + r[0] + '</td><td><b>' + (typeof r[1] === 'number' ? U.fmt(r[1]) : U.esc(r[1])) + '</b></td></tr>').join('') + '</table></div>';
 };
 UI.screens.settings = function () {
   return '<div class="pad"><h4>Názov klubu</h4><div class="row gap"><input class="inp" id="set-name" value="' + U.esc(S.st.name) + '" maxlength="24"><button class="btn" data-act="setName">Uložiť</button></div>' +

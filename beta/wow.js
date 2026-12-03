@@ -269,5 +269,5 @@ setTimeout(function wowBoot() {
     if ((S.st.stats.matches || 0) > 0 || S.st.lvl > 1) { S.st.tut = 'old'; }
     else { UI.tutStep(0); S.st.seenVer = C.VERSION; S.save(); return; }
   }
-  if (S.st.seenVer !== C.VERSION) { S.st.seenVer = C.VERSION; S.save(); A.whatsNew(); }
+  if (S.st.seenVer !== C.VERSION) { const show = !!C.CHANGELOG[C.VERSION]; S.st.seenVer = C.VERSION; S.save(); if (show) A.whatsNew(); }
 }, 3000);
