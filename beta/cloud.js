@@ -64,7 +64,7 @@ Cloud.readRedirect = function () {
 };
 Cloud.setSession = async function (tok) {
   Cloud.auth = { access_token: tok.access_token, refresh_token: tok.refresh_token, expires_at: tok.expires_at, user: tok.user || null };
-  if (!Cloud.auth.user) Cloud.auth.user = await Cloud.fetch('/auth/v1/user');
+  if (!Cloud.auth.user) Cloud.auth.user = await Cloud.fetch('/auth/v1/user', { auth: false, headers: { Authorization: 'Bearer ' + tok.access_token } });
   Cloud.ls(Cloud.AUTH_KEY, Cloud.auth);
 };
 Cloud.ensureToken = async function () {
@@ -475,7 +475,7 @@ Cloud.start = async function () {
   let justLogged = false;
   if (red && red.error) { setTimeout(() => UI.toast('Prihlásenie zlyhalo: ' + U.esc(red.error), 'err'), 1500); }
   else if (red && red.access_token) {
-    try { await Cloud.setSession(red); justLogged = true; } catch (e) { setTimeout(() => UI.toast('Prihlásenie zlyhalo – skús znova.', 'err'), 1500); }
+    try { await Cloud.setSession(red); justLogged = true; } catch (e) { Cloud.auth = null; console.warn('login', e); setTimeout(() => UI.toast('Prihlásenie zlyhalo – skús znova. (' + U.esc(e.message) + ')', 'err'), 1500); }
   } else {
     Cloud.auth = Cloud.ls(Cloud.AUTH_KEY);
   }
