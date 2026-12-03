@@ -1,8 +1,8 @@
 /* Football 27 – service worker
    Súbory s verziou (?v=): hneď z cache (rýchly štart). index.html: internet max 3,5 s, inak cache.
    Písma a vlajky: z cache, na pozadí sa obnovia. */
-const CACHE = 'f27-v1.8.8';
-const CORE = ['./', 'index.html', 'style.css?v=1.8.8', 'look.css?v=1.8.8', 'util.js?v=1.8.8', 'content.js?v=1.8.8', 'core.js?v=1.8.8', 'sim.js?v=1.8.8', 'features.js?v=1.8.8', 'ui.js?v=1.8.8', 'faces.js?v=1.8.8', 'ui2.js?v=1.8.8', 'ui3.js?v=1.8.8', 'match2.js?v=1.8.8', 'cloud.js?v=1.8.8', 'online.js?v=1.8.8', 'wow.js?v=1.8.8', 'pad.js?v=1.8.8', 'console.js?v=1.8.8', 'intro.js?v=1.8.8', 'music.js?v=1.8.8', 'look.js?v=1.8.8', 'prog.js?v=1.8.8', 'comp.js?v=1.8.8', 'collect.js?v=1.8.8', 'draft2.js?v=1.8.8', 'polish.js?v=1.8.8', 'sbc2.js?v=1.8.8', 'bulk.js?v=1.8.8', 'gift.js?v=1.8.8', 'fcx.js?v=1.8.8', 'img/bg-p.webp?v=1', 'img/bg-l.webp?v=1', 'img/intro-michal.jpg', 'players.json?v=fc27-20260912', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
+const CACHE = 'f27-v1.8.9';
+const CORE = ['./', 'index.html', 'style.css?v=1.8.9', 'look.css?v=1.8.9', 'util.js?v=1.8.9', 'content.js?v=1.8.9', 'core.js?v=1.8.9', 'sim.js?v=1.8.9', 'features.js?v=1.8.9', 'ui.js?v=1.8.9', 'faces.js?v=1.8.9', 'ui2.js?v=1.8.9', 'ui3.js?v=1.8.9', 'match2.js?v=1.8.9', 'cloud.js?v=1.8.9', 'online.js?v=1.8.9', 'wow.js?v=1.8.9', 'pad.js?v=1.8.9', 'console.js?v=1.8.9', 'intro.js?v=1.8.9', 'music.js?v=1.8.9', 'look.js?v=1.8.9', 'prog.js?v=1.8.9', 'comp.js?v=1.8.9', 'collect.js?v=1.8.9', 'draft2.js?v=1.8.9', 'polish.js?v=1.8.9', 'sbc2.js?v=1.8.9', 'bulk.js?v=1.8.9', 'gift.js?v=1.8.9', 'fcx.js?v=1.8.9', 'img/bg-p.webp?v=1', 'img/bg-l.webp?v=1', 'img/intro-michal.jpg', 'players.json?v=fc27-20260912', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
 const EXT = ['fonts.googleapis.com', 'fonts.gstatic.com', 'flagcdn.com'];
 
 self.addEventListener('install', e => {

@@ -22,7 +22,7 @@ FX.badge = function (name, sz) {
   const [a, b] = U.clubColors(name); const s = sz || 40;
   return '<svg class="fx-crest" width="' + s + '" height="' + Math.round(s * 1.15) + '" viewBox="0 0 40 46"><path d="M20 2 L37 7 L37 24 C37 36 28 42 20 44 C12 42 3 36 3 24 L3 7Z" fill="' + a + '" stroke="#fff" stroke-width="1.5"/><path d="M20 2 L37 7 L37 24 C37 36 28 42 20 44Z" fill="' + b + '" opacity=".85"/><circle cx="20" cy="22" r="7" fill="#fff" opacity=".9"/></svg>';
 };
-FX.persp = function (x, y) { const t = Math.min(1, Math.max(0, (y - 6) / 92)); const w = 46 + 54 * t; return { l: 50 + (x - 50) / 100 * w * .98, t: 4 + t * 88, s: .64 + .36 * t }; };
+FX.persp = function (x, y) { const t = Math.min(1, Math.max(0, (y - 6) / 92)); const w = 46 + 54 * t; return { l: 50 + (x - 50) / 100 * w * .98, t: 9 + t * 80, s: .7 + .3 * t }; };
 
 /* ---------- Tím na šírku ---------- */
 (function () {
@@ -41,7 +41,8 @@ FX.persp = function (x, y) { const t = Math.min(1, Math.max(0, (y - 6) / 92)); c
     }).join('');
     const bench = sq.bench.map((u, i) => {
       const c = u && S.card(u); const mv = UI.sel && UI.sel.t === 'bench' && UI.sel.i === i;
-      return '<div class="fx-b' + (mv ? ' mv' : '') + '" data-act="slotTap" data-drag="bench" data-t="bench" data-i="' + i + '" data-u="' + (u || '') + '">' + (c ? '<b>' + c.r + '</b><span>' + U.esc(c.n) + '</span><em>' + C.posSk(c.pos) + '</em>' : '<span class="muted">+ Pridať</span>') + '</div>';
+      return '<div class="fx-b' + (mv ? ' mv' : '') + (c ? ' ' + (c.special || c.legend ? 'sp' : c.tier) : ' em') + '" data-act="slotTap" data-drag="bench" data-t="bench" data-i="' + i + '" data-u="' + (u || '') + '">' +
+        (c ? '<span class="fx-bf">' + Faces.make(c).replace('class="fc-face fx"', 'class="fx-bfs"') + '</span><b>' + c.r + '</b><em>' + C.posSk(c.pos) + '</em><span class="fx-bn">' + U.esc(c.n) + '</span><div class="fx-bpop">' + UI.card(c, 's') + '</div>' : '<span class="fx-bplus">+</span>') + '</div>';
     }).join('');
     /* rozpis súhry */
     const cnt = k => { const m = {}; sc.cards.forEach((c, i) => { if (c && sc.chem.inPos[i] && !(k === 'club' && c.legend)) m[c[k]] = (m[c[k]] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
@@ -135,10 +136,9 @@ FX.ring = function (t, i) {
   });
   const sc = S.squadCards(sq);
   const ch = t === 'xi' ? sc.chem.per[i] : '–';
-  const html = '<div class="fx-ring-l"><div class="fx-av">' + Faces.make(c).replace('class="fc-face fx"', 'class="fx-avs"') + '</div><b>' + U.esc(c.n) + '</b><small>' + C.posSk(c.pos) + ' · ' + U.esc(c.club) + '</small>' +
-    FX.STATS.map((k, j) => '<div class="fx-st"><b>' + c.f[j] + '</b><span>' + k + '</span></div>').join('') + '</div>' +
-    '<div class="fx-ring-i"><b>' + U.esc(c.fn || c.n) + '</b><div class="ed">' + U.esc((C.EDITIONS && c.ed && C.EDITIONS[c.ed] && C.EDITIONS[c.ed].n) || (c.special ? 'Špeciálna karta' : c.rare ? 'Vzácna' : 'Základná')) + '</div>' +
-    '<table><tr><td>Pozície</td><td>' + Cards.positions(c).map(C.posSk).join(' | ') + '</td></tr><tr><td>Súhra</td><td>' + ch + '</td></tr><tr><td>Hodnota</td><td>' + U.fmt(Price.now(c)) + '</td></tr><tr><td>Obchod</td><td>' + (it.t ? 'Obchodovateľný' : 'Neobchodovateľný') + '</td></tr></table></div>' +
+  const html = '<div class="fx-ring-l"><div class="fx-av">' + Faces.make(c).replace('class="fc-face fx"', 'class="fx-avs"') + '</div><b>' + U.esc(c.fn || c.n) + '</b><small>' + U.esc((C.EDITIONS && c.ed && C.EDITIONS[c.ed] && C.EDITIONS[c.ed].n) || (c.special ? 'Špeciálna karta' : c.rare ? 'Vzácna' : 'Základná')) + ' · ' + U.esc(c.club) + '</small>' +
+    '<table><tr><td>Pozície</td><td>' + Cards.positions(c).map(C.posSk).join(' ') + '</td></tr><tr><td>Súhra</td><td>' + ch + '</td></tr><tr><td>Hodnota</td><td>' + U.fmt(Price.now(c)) + '</td></tr><tr><td>Obchod</td><td>' + (it.t ? 'Áno' : 'Nie') + '</td></tr></table>' +
+    '<div class="fx-st6">' + FX.STATS.map((k, j) => '<span><b>' + c.f[j] + '</b>' + k + '</span>').join('') + '</div></div>' +
     '<div class="fx-ring"><div class="fx-hub"></div>' + btns + '<div class="fx-mid">' + UI.card(c, 's') + '</div>' + labs + '</div>';
   UI.modal(html, { cls: 'fx-full fx-ringm' });
   setTimeout(() => { const b = U.$('.fx-ringm .fx-seg:not(.dis)'); if (b && typeof Pad !== 'undefined' && Pad.on) Pad.setFocus(b); FX.ringHL(); }, 140);

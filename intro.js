@@ -43,6 +43,12 @@ const Intro = {
       ['⭕', 'Kruhové menu', 'Ťukni na hráča – všetky akcie okolo'],
       ['🔄', 'Výmena', 'Veľké karty s porovnaním +/−'],
       ['🙂', 'Postavičky', 'Každý hráč a hráčka má svoju tvár']
+    ] },
+    '1.8.9': { t: 'KONZOLA VYLADENÁ', items: [
+      ['🪑', 'Náhradníci', 'Tvár, rating, pozícia – karta vyskočí'],
+      ['👕', 'Ihrisko', 'Viac miesta, karty sa neprekrývajú'],
+      ['⭕', 'Kruhové menu', 'Údaje vľavo, kruh vpravo'],
+      ['🎮', 'Okná', 'V strede, menšie, bez skákania']
     ] }
   },
   el: null, timers: [], done: false

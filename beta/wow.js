@@ -5,6 +5,7 @@
    ===================================================================== */
 'use strict';
 C.CHANGELOG = {
+  '1.8.9': ['🪑 Náhradníci s tvárou, ratingom a pozíciou – pri výbere karta vyskočí', '👕 Viac miesta na ihrisku, karty sa neprekrývajú', '⭕ Kruhové menu prehľadnejšie – údaje vľavo, kruh vpravo', '🎮 Okná na šírku v strede, menšie a bez skákania zdola'],
   '1.8.8': ['🏟️ Nočný štadión v pozadí celej hry', '👕 Tím ako vo FC – ihrisko v perspektíve, rozpis súhry, štatistiky hráča, lavička dole', '⭕ Ťuk na hráča = kruhové menu: vymeniť, presunúť, detail, pozícia, predaj, listina, cena', '🔄 Výmena hráča s veľkými kartami a porovnaním +/−', '🙂 Každý hráč a hráčka má vlastnú postavičku', '🎮 Nové tlačidlá PlayStationu a čistejšie oznámenia v menu'],
   '1.8.7': ['🎁 Darčeky od admina – mince, FC Pointy, balíčky a hráči', '📬 Darček príde pri ďalšom otvorení hry, prevezmeš ho jedným ťuknutím', '🔒 Darček sa dá prevziať len raz'],
   '1.8.6': ['☑ Hromadný výber v Nepriradených, Úložisku SBC a Hráčoch – Označiť všetko alebo skupinu (bronzoví, strieborní, duplikáty…)', '💰 Rýchly predaj, na prestupovú listinu, do klubu alebo do úložiska naraz', '📦 Úložisko SBC až 1 500 hráčov, prestupová listina 500', '🧩 Doplniť vo výzvach berie najprv hráčov z Nepriradených a Úložiska', '⚡ Dlhé zoznamy sa načítavajú po častiach – bez sekania', '🎮 Ovládač: ▢ vybrať viac, △ akcie, ◯ hotovo', '🔧 Oprava: „Všetko znovu na trh“ funguje aj pri plnej prestupovej listine'],
