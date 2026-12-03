@@ -14,10 +14,13 @@ JS_SNAP = """() => {
 }"""
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 390, 'height': 844})
+        b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 390, 'height': 844})
+        # pevný čas – promo edície sa menia každých 30 min, odtlačok musí byť nezávislý od hodiny
+        await ctx.add_init_script("(()=>{const T0=Date.UTC(2026,11,1,12,0,0); const off=T0-Date.now(); const _n=Date.now.bind(Date); Date.now=()=>_n()+off; const D=Date; window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now())} static now(){return D.now()}};})()")
+        pg = await ctx.new_page()
         await pg.route(re.compile(r'https://(fonts|flagcdn|kiaee).*'), lambda r: r.abort())
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto('http://localhost:8765/index.html'); await pg.wait_for_timeout(4000)
+        await pg.goto('http://localhost:'+os.environ.get('PORT','8765')+'/index.html'); await pg.wait_for_timeout(4000)
         await pg.evaluate("UI.closeAll(); S.st=S.newState('Test FC'); S.starter('Premier League'); S.st.started=true; S.st.tut='old'; S.st.seenVer=C.VERSION; S.st.lvl=30; S.st.coins=5e6; S.st.fp=1e5; Obj.refresh(); S.save(); document.querySelector('#app').classList.remove('no-chrome'); UI.go('home',[],true)")
         await pg.wait_for_timeout(500)
         routes = await pg.evaluate("Object.keys(UI.screens)")
