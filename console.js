@@ -94,6 +94,7 @@ Cons.wrapMatch = function () {
   Pad.hints = function () {
     origH.apply(this, arguments);
     const bar = U.$('#pad-bar'); if (!bar || !Pad.on) return;
+    if (U.$('.pack-ov .lk-ni')) { bar.innerHTML = Pad.b(0) + ' <span>Vybrať</span> ' + Pad.b(1) + ' <span>Neskôr</span>'; return; }
     if (UI.route === 'squad' && !Pad.layer()) bar.innerHTML = Pad.b(0) + ' <span>' + (UI.sel ? 'Vymeniť' : 'Vybrať') + '</span> ' + Pad.b(1) + ' <span>' + (UI.sel ? 'Zrušiť' : 'Späť') + '</span> ' + Pad.b(3) + ' <span>Detail</span> ' + Pad.b(11) + ' <span>Porovnať</span> ' + Pad.b(4) + Pad.b(5) + ' <span>Menu</span> ' + Pad.b(9) + ' <span>Nastavenia</span>';
   };
   /* ◯ na Tíme zruší výber */
