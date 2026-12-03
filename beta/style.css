@@ -722,3 +722,6 @@ html.pad-on .fc.pad-focus, html.pad-on .card-grid .pad-focus { transform: scale(
   #pad-bar { bottom: 8px; left: calc(50% + 46px); }
   #match .mp { max-height: 46vh; }
 }
+/* 1.6 – rozostupy tlačidiel */
+.row.gap { flex-wrap: wrap; row-gap: 8px; }
+.club-ex .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .club-ex .row .btn { padding-left: 4px; padding-right: 4px; font-size: 12px; white-space: normal; line-height: 1.15; min-height: 40px; }
