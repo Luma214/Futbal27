@@ -31,6 +31,12 @@ const Intro = {
       ['💰', 'Naraz', 'Rýchly predaj, listina, klub, úložisko'],
       ['📦', 'Viac miesta', 'Úložisko SBC 1 500, listina 500'],
       ['🧩', 'Výzvy', 'Doplniť berie najprv Nepriradené']
+    ] },
+    '1.8.7': { t: 'DARČEKY', items: [
+      ['🎁', 'Darčeky', 'Mince, FC Pointy, balíčky aj hráči'],
+      ['📬', 'Pri otvorení', 'Darček ťa počká, prevezmeš ťuknutím'],
+      ['☑', 'Hromadný výber', 'Predaj a presun viac hráčov naraz'],
+      ['📦', 'Viac miesta', 'Úložisko SBC 1 500, listina 500']
     ] }
   },
   el: null, timers: [], done: false

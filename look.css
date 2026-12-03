@@ -429,3 +429,20 @@ body:has(.modal) #np-bar { opacity: 0; transition: opacity .2s; }
 #view.bk-mode .fc.bk-lock, #view.bk-mode .irow.bk-lock { opacity: .25 !important; }
 .bk-bar { z-index: 30; }
 .bk-bar { background: #07131f; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* =====================================================================
+   v1.8.7 – darčeky od admina
+   ===================================================================== */
+.fr-row .gold-btn { margin-top: 0; }
+.gf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gf-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; } .gf-quick .chip { font-size: 12px; padding: 6px 10px; }
+.gf-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; min-height: 28px; }
+.gf-list .chip b { margin-left: 6px; cursor: pointer; opacity: .8; }
+.gf-recv { text-align: left; }
+.gf-ico { font-size: 54px; text-align: center; line-height: 1; margin: 4px 0; animation: gfPop .7s cubic-bezier(.2,1.5,.4,1); filter: drop-shadow(0 0 14px #f3c74d88); }
+@keyframes gfPop { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.gf-note { font-style: italic; color: #e9f3f8; }
+.gf-row { padding: 10px 12px; margin: 6px 0; border-radius: 10px; background: linear-gradient(135deg, #f3c74d1c, #ffffff08); border: 1px solid #f3c74d44; font-size: 16px; }
+.gf-row b { color: #f3c74d; }
+.gf-cards { margin: 6px 0; }
+html.lite .gf-ico { animation: none; }
