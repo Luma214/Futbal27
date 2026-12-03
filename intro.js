@@ -19,13 +19,23 @@ const Intro = {
       ['📈', 'Sezónny pas', '50 úrovní, sezóny po 6 týždňoch'],
       ['🔄', 'Výmena a album', 'Karty s priateľmi, album, wishlist'],
       ['🌟', 'Karty 92–99', 'Promá podľa kalendára, TOTY, Prime Ikony']
+    ] },
+    '1.8.5': { t: 'KONZOLA A VÝZVY', items: [
+      ['🎮', 'Konzola', 'L1/R1 menu, výber hneď, všetko na šírku'],
+      ['📝', 'Draft ako vo FIFA', 'Celé ihrisko, 1 z 5 so zmenou chémie'],
+      ['🏠', 'Domov', 'Všetky ponuky, △ = pokračovať v hre'],
+      ['🧩', 'Výzvy (SBC)', 'Filtre, chémia a múdrejšie Doplniť']
     ] }
   },
   el: null, timers: [], done: false
 };
 /* posledný update s novinkami (opravy typu 1.7.1 úvod nemajú, ale kto nevidel 1.7.0, uvidí ho) */
-Intro.ver = () => Object.keys(Intro.NOTES).pop();
-Intro.note = () => Intro.NOTES[Intro.ver()];
+/* od 1.8.4: úvod má KAŽDÝ update – keď chýba vlastný záznam, zoberie sa zo zoznamu „Čo je nové“ */
+Intro.ver = () => (Intro.NOTES[C.VERSION] || (C.CHANGELOG && C.CHANGELOG[C.VERSION])) ? C.VERSION : Object.keys(Intro.NOTES).pop();
+Intro.note = () => {
+  const v = Intro.ver(); if (Intro.NOTES[v]) return Intro.NOTES[v];
+  return { t: 'NOVÝ UPDATE', items: C.CHANGELOG[v].slice(0, 4).map(x => { const m = x.match(/^(\S+)\s+(.*)$/) || ['', '🆕', x]; const p = m[2].split(/ – | - |: /); return [m[1], p[0], p.slice(1).join(' – ')]; }) };
+};
 Intro.ID = 'u' + Intro.ver();
 Intro.isBeta = () => /\/beta\//.test(location.pathname);
 Intro.img = () => (Intro.isBeta() ? '../' : '') + Intro.IMG;
@@ -53,7 +63,7 @@ Intro.css = `
 @keyframes ioPt{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-140px)}}
 #intro .io-hero{position:absolute;left:0;right:0;top:78%;text-align:center;opacity:0;z-index:6;transition:top .9s cubic-bezier(.6,0,.2,1)}
 #intro .io-hero small{display:block;font-size:15px;font-weight:800;letter-spacing:.32em;color:var(--acc,#3ef0b4);text-shadow:0 0 12px #3ef0b488}
-#intro .io-hero big{display:block;white-space:nowrap;font-size:min(54px,12.5vw);font-weight:900;font-style:italic;line-height:.95;text-shadow:0 4px 24px #000c}
+#intro .io-hero big{display:inline-block;max-width:none;white-space:nowrap;font-size:min(54px,12.5vw);font-weight:900;font-style:italic;line-height:.95;text-shadow:0 4px 24px #000c}
 #intro.s3 .io-hero{animation:ioSlam .5s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes ioSlam{0%{opacity:0;transform:scale(2.6)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
 #intro.shake{animation:ioShake .35s ease}
@@ -73,6 +83,10 @@ html.pad-on #intro .io-go kbd{display:inline}
 @keyframes ioPulse{0%{box-shadow:0 0 0 0 #3ef0b499}100%{box-shadow:0 0 0 18px #3ef0b400}}
 #intro .io-skip{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:8;font-family:'Barlow',sans-serif;font-size:12px;color:#ffffffaa;padding:6px 10px;border-radius:20px;background:#00000066}
 #intro.end .io-skip{display:none}
+#intro .io-all{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));z-index:8;border:1px solid #3ef0b466;border-radius:20px;background:#00000080;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;letter-spacing:.04em;padding:7px 14px;opacity:0;pointer-events:none;transition:opacity .4s}
+#intro .io-all.on{opacity:1;pointer-events:auto}
+#intro .io-all kbd{display:none;margin-right:6px;font-family:inherit;color:var(--acc,#3ef0b4)}
+html.pad-on #intro .io-all kbd{display:inline}
 #intro.out{opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform .45s ease}
 @media (orientation:landscape) and (max-height:600px){
  #intro .io-ph,#intro.s4 .io-ph{width:44%;height:100%;right:auto}
@@ -83,6 +97,7 @@ html.pad-on #intro .io-go kbd{display:inline}
  #intro .io-cards{left:calc(44% + 18px);right:calc(18px + env(safe-area-inset-right,0px));top:96px}
  #intro .io-skip{top:auto;right:auto;left:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
  #intro .io-go{left:72%;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+ #intro .io-all{top:auto;right:auto;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-height:680px) and (orientation:portrait){
  #intro .io-hero big{font-size:46px}
@@ -102,6 +117,7 @@ html.lite #intro .io-ph img{transition-duration:9s,1.6s!important}
 html.lite #intro .io-hero{transition-duration:.9s!important}
 html.lite #intro .io-c{transition-duration:.45s,.5s!important}
 html.lite #intro .io-go{transition-duration:.4s,.5s!important}
+html.lite #intro .io-all{transition-duration:.4s!important}
 html.lite #intro .io-go.on{animation-duration:1.6s!important;animation-iteration-count:infinite!important}
 html.lite #intro.out{transition-duration:.45s!important}
 @media (prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;transition-duration:.01s!important}}
@@ -119,10 +135,14 @@ Intro.show = function () {
     '<div class="io-beam"></div><div class="io-logo">FOOTBALL<b>27</b></div>' +
     '<div class="io-hero"><small>UPDATE ' + U.esc(Intro.ver().replace(/\.0$/, '')) + '</small><big>' + U.esc(Intro.note().t) + '</big></div>' +
     '<div class="io-cards">' + Intro.note().items.map(x => '<div class="io-c"><i>' + x[0] + '</i><div><b>' + U.esc(x[1]) + '</b><span>' + U.esc(x[2]) + '</span></div></div>').join('') + '</div>' +
-    '<button class="io-go"><kbd>✕</kbd>HRAŤ</button><div class="io-skip">Ťukni pre preskočenie</div>';
+    '<button class="io-go"><kbd>✕</kbd>HRAŤ</button><button class="io-all"><kbd>△</kbd>Všetky novinky</button><div class="io-skip">Ťukni pre preskočenie</div>';
   document.body.appendChild(el);
+  /* nadpis sa vždy zmestí na šírku (dlhé názvy, malé telefóny, náhradné písmo) */
+  const fit = () => { const bg = el.querySelector('.io-hero big'); if (!bg) return; bg.style.fontSize = ''; let fs = parseFloat(getComputedStyle(bg).fontSize), n = 0; const max = bg.parentElement.clientWidth - 16; while (bg.offsetWidth > max && fs > 22 && n++ < 40) { fs -= 1; bg.style.fontSize = fs + 'px'; } };
+  fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  el._fit = fit; window.addEventListener('resize', fit);
   Intro.el = el; Intro.done = false; Intro.timers = [];
-  el.addEventListener('click', e => { if (e.target.closest('.io-go') && Intro.done) return Intro.close(); Intro.next(); });
+  el.addEventListener('click', e => { if (e.target.closest('.io-all') && Intro.done) return Intro.all(); if (e.target.closest('.io-go') && Intro.done) return Intro.close(); Intro.next(); });
   const img = el.querySelector('img');
   const start = () => {
     const at = (ms, fn) => Intro.timers.push(setTimeout(fn, ms));
@@ -147,6 +167,7 @@ Intro.finish = function () {
   el.classList.add('s1', 's2', 's3', 's4', 'end');
   U.$$('.io-c', el).forEach(c => c.classList.add('on'));
   el.querySelector('.io-go').classList.add('on');
+  const al = el.querySelector('.io-all'); if (al) al.classList.add('on');
   Intro.done = true;
 };
 Intro.next = function () { if (Intro.done) Intro.close(); else Intro.finish(); };
@@ -154,17 +175,19 @@ Intro.close = function () {
   const el = Intro.el; if (!el) return;
   Intro.timers.forEach(clearTimeout); Intro.timers = [];
   el.classList.add('out');
+  if (el._fit) window.removeEventListener('resize', el._fit);
   Intro.el = null;
   setTimeout(() => el.remove(), 480);
 };
 A.introShow = () => Intro.show();
+Intro.all = function () { Intro.close(); setTimeout(() => A.whatsNew && A.whatsNew(), 500); };
 
 /* ovládač: ✕ / ◯ / Options = ďalej, kým je úvod otvorený */
 (function () {
   if (typeof Pad === 'undefined' || !Pad.press) return;
   const orig = Pad.press;
   Pad.press = function (i) {
-    if (Intro.el) { if (i === 1 && !Intro.done) return Intro.finish(); if ([0, 1, 9].includes(i)) return Intro.next(); return; }
+    if (Intro.el) { if (i === 1 && !Intro.done) return Intro.finish(); if (i === 3 && Intro.done) return Intro.all(); if ([0, 1, 9].includes(i)) return Intro.next(); return; }
     return orig.apply(this, arguments);
   };
 })();

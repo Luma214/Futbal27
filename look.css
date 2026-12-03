@@ -400,3 +400,5 @@ html.cons .cp-grid { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr))
 html.pad-on .cp-c.pad-focus { outline: none !important; box-shadow: none !important; background: rgba(62, 240, 180, .1) !important; }
 html.pad-on .cp-c.pad-focus .fc { filter: drop-shadow(0 0 .45em var(--acc)) !important; transform: scale(1.06); }
 .cp-pages { justify-content: center; margin: 8px 0; }
+/* v1.8.5 – Práve hrá neprekrýva otvorené okno */
+body:has(.modal) #np-bar { opacity: 0; transition: opacity .2s; }

@@ -5,10 +5,14 @@
    ===================================================================== */
 'use strict';
 C.CHANGELOG = {
-  '1.6.0': ['🎬 Nový walkout pri vzácnych hráčoch', '📸 Zdieľaj kartu a zostavu na Instagram', '🏆 Najlepšie ťahy z balíčkov', '📊 Štatistiky každého hráča (góly, asistencie, známky)', '🛡️ Vlastné logo a dresy klubu + percento zbierky', '🎮 Ovládač PS5 / Xbox s lištou tlačidiel ako vo FIFA', '📱 Režim na šírku', 'ℹ️ Obrazovka O hre'],
-  '1.5.0': ['🌐 Online zápasy naživo proti kamarátom', '👥 Priatelia, Rivali a týždenný rebríček'],
-  '1.4.0': ['⚽ Zápas 2.0 – nový engine, komentár, pauza a striedania'],
-  '1.3.0': ['☁ Účet cez Google a cloud save']
+  '1.8.5': ['🎬 Úvodné okno sa ukáže pri každom update', '🆕 Čo je nové – aktuálna verzia aj všetky staršie', '🎵 Okienko Práve hrá na šírku opravené', '📱 Kontrola na iPhone, Androide aj s ovládačom na šírku'],
+  '1.8.4': ['🧩 Výzvy (SBC) ako vo FIFA – výber hráča z klubu s filtrami (pozícia, liga, klub, národnosť, rating, kvalita, vzácnosť)', '⚗️ Pri každom hráčovi vidíš, ako zmení chémiu a rating tímu', '✨ Múdrejšie Doplniť – pozície, chémia, rating, najprv lacní hráči; povie, čo chýba', '👕 Rovnaký výber aj v Tím → Nahradiť (L3 = filtre)'],
+  '1.8.3': ['🏠 Domov – Zobraziť všetky ponuky, ◀ ▶ a samé striedanie ponúk', '△ Pokračovať v poslednom režime jedným tlačidlom', '📱 Domov, Klub, Logo a dresy aj Detail karty upravené na šírku', '💬 Hlášky dole, oprava lišty tlačidiel ovládača'],
+  '1.8.2': ['📝 Draft ako vo FIFA – celé ihrisko, výber 1 z 5 so zmenou chémie, 7 náhradníkov', '🔁 Výmeny hráčov v drafte aj medzi zápasmi', '⚡ Rýchlejšie karty, bez blikania a ochrana pred dvojklikom', '🎯 Rámik výberu sa už neoreže'],
+  '1.8.1': ['🎮 Konzolový režim – jeden horný riadok, L1/R1 vždy menu, D-pad v obsahu', '🎯 Výber hneď po otvorení a v strede obrazovky', '🧩 Výzvy (SBC) na šírku, filtre hráčov pod L3', '👕 Väčšie ihrisko v Tíme'],
+  '1.8.0': ['🏆 Online Divízie, Champions, vlastné ligy a týždenný turnaj', '📈 Sezónny pas – 50 úrovní, sezóny po 6 týždňoch', '🔄 Výmena kariet s priateľmi, album a wishlist', '🌟 Karty 92–99, promá podľa kalendára, TOTY a Prime Ikony', '🤝 Online draft s kamarátom'],
+  '1.7.0': ['🏟️ Nový vzhľad – štadión, sklenené panely, záložky hore', '🎁 Balíčky ako vo FIFA – tunel, zástavy, žiariaca karta', '📦 Nové predmety – ponechať, na trh, rýchly predaj', '📋 Úlohy s odmenou a veľká formácia v Tíme'],
+  '1.6.0': ['🎬 Nový walkout pri vzácnych hráčoch', '📸 Zdieľaj kartu a zostavu na Instagram', '🏆 Najlepšie ťahy z balíčkov', '📊 Štatistiky každého hráča (góly, asistencie, známky)', '🛡️ Vlastné logo a dresy klubu + percento zbierky', '🎮 Ovládač PS5 / Xbox s lištou tlačidiel ako vo FIFA', '📱 Režim na šírku', 'ℹ️ Obrazovka O hre']
 };
 
 
@@ -214,8 +218,12 @@ UI.screens.about = function () {
     '<p class="muted small"><a href="#" data-act="whatsNew">Čo je nové</a> · <a href="#" data-act="go" data-r="privacy">Ochrana súkromia</a></p></div>';
 };
 A.whatsNew = function (d) {
-  const vers = Object.keys(C.CHANGELOG);
-  UI.modal('<h3>🆕 Čo je nové</h3>' + vers.slice(0, d && d.all ? 9 : 1).map(v => '<h4>Verzia ' + v + '</h4><ul class="list">' + C.CHANGELOG[v].map(x => '<li>' + U.esc(x) + '</li>').join('') + '</ul>').join('') + '<button class="btn wide" data-act="mclose">Super!</button>', { cls: 'sm' });
+  const num = v => v.split('.').map(n => String(+n).padStart(3, '0')).join('.');
+  const vers = Object.keys(C.CHANGELOG).sort((a, b) => num(b) < num(a) ? -1 : 1);
+  const all = d && d.all;
+  if (all) UI.closeAll();
+  UI.modal('<h3>🆕 Čo je nové</h3>' + vers.slice(0, all ? 99 : 1).map(v => '<h4>Verzia ' + v + (v === C.VERSION ? ' <span class="muted small">(aktuálna)</span>' : '') + '</h4><ul class="list">' + C.CHANGELOG[v].map(x => '<li>' + U.esc(x) + '</li>').join('') + '</ul>').join('') +
+    (!all && vers.length > 1 ? '<button class="btn wide ghost" data-act="whatsNew" data-all="1">Staršie verzie</button>' : '') + '<button class="btn wide" data-act="mclose">Super!</button>', { cls: 'sm' });
 };
 (function () {
   const orig = UI.screens.settings;
@@ -254,5 +262,6 @@ setTimeout(function wowBoot() {
     if ((S.st.stats.matches || 0) > 0 || S.st.lvl > 1) { S.st.tut = 'old'; }
     else { UI.tutStep(0); S.st.seenVer = C.VERSION; S.save(); return; }
   }
-  if (S.st.seenVer !== C.VERSION) { const show = !!C.CHANGELOG[C.VERSION]; S.st.seenVer = C.VERSION; S.save(); if (show) A.whatsNew(); }
+  /* novinky ukazuje úvodné okno updatu (intro.js) – tu len zapamätáme verziu */
+  if (S.st.seenVer !== C.VERSION) { const show = !!C.CHANGELOG[C.VERSION] && typeof Intro === 'undefined'; S.st.seenVer = C.VERSION; S.save(); if (show) A.whatsNew(); }
 }, 3000);
