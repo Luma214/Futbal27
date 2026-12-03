@@ -37,6 +37,12 @@ const Intro = {
       ['📬', 'Pri otvorení', 'Darček ťa počká, prevezmeš ťuknutím'],
       ['☑', 'Hromadný výber', 'Predaj a presun viac hráčov naraz'],
       ['📦', 'Viac miesta', 'Úložisko SBC 1 500, listina 500']
+    ] },
+    '1.8.8': { t: 'TÍM AKO VO FC', items: [
+      ['🏟️', 'Štadión', 'Nočný štadión v pozadí celej hry'],
+      ['⭕', 'Kruhové menu', 'Ťukni na hráča – všetky akcie okolo'],
+      ['🔄', 'Výmena', 'Veľké karty s porovnaním +/−'],
+      ['🙂', 'Postavičky', 'Každý hráč a hráčka má svoju tvár']
     ] }
   },
   el: null, timers: [], done: false
