@@ -126,7 +126,7 @@ Intro.show = function () {
 Intro.thump = function () {
   const el = Intro.el; if (!el) return;
   el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-  if (window.Pad && Pad.on && Pad.rumble) Pad.rumble(220, 0.8);
+  if (typeof Pad !== 'undefined' && Pad.on && Pad.rumble) Pad.rumble(220, 0.8);
   try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
 };
 Intro.finish = function () {
@@ -149,7 +149,7 @@ A.introShow = () => Intro.show();
 
 /* ovládač: ✕ / ◯ / Options = ďalej, kým je úvod otvorený */
 (function () {
-  if (!window.Pad || !Pad.press) return;
+  if (typeof Pad === 'undefined' || !Pad.press) return;
   const orig = Pad.press;
   Pad.press = function (i) {
     if (Intro.el) { if (i === 1 && !Intro.done) return Intro.finish(); if ([0, 1, 9].includes(i)) return Intro.next(); return; }
