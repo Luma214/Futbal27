@@ -140,52 +140,8 @@ A.delSquad = function (d) { UI.confirm('Zmazať tím?', 'Hráči zostanú v klub
 /* =====================================================================
    PRESTUPY
    ===================================================================== */
-UI.screens.transfers = function () {
-  const tl = S.st.tl;
-  const sold = tl.filter(l => l.st === 'sold').length, act = tl.filter(l => l.st === 'active').length;
-  const mk = S.unlocked('market');
-  return '<div class="pad"><div class="grid2">' +
-    '<div class="tile big ' + (mk ? '' : 'lockedt') + '" data-act="go" data-r="market"><h4>Prestupový trh</h4><span class="muted">' + (mk ? 'Hľadaj hráčov podľa všetkého' : '' + U.ico('lock') + ' Úroveň ' + C.featureLevel('market')) + '</span><div class="tile-ico">' + U.ico('search') + '</div></div>' +
-    '<div class="tile big" data-act="go" data-r="tl"><h4>Prestupová listina</h4><span class="muted">' + tl.length + '/' + C.TL_MAX + '</span><div class="row gap small"><span>Predáva sa: <b>' + act + '</b></span><span>Predané: <b class="ok">' + sold + '</b></span></div><div class="tile-ico">' + U.ico('list') + '</div></div>' +
-    '<div class="tile" data-act="go" data-r="unassigned"><h4>Nepriradené</h4><span class="muted">' + S.st.unassigned.length + ' predmetov</span><div class="tile-ico">' + U.ico('inbox') + '</div></div>' +
-    '<div class="tile" data-act="go" data-r="storage"><h4>Úložisko SBC</h4><span class="muted">' + S.st.storage.length + '/' + C.STORAGE_MAX + '</span><div class="tile-ico">' + U.ico('box') + '</div></div>' +
-    '</div></div>';
-};
 UI.mf = { q: '', name: '', rare: '', pos: '', alt: '', league: '', nat: '', club: '', ed: '', g: '', minR: '', maxR: '', minP: '', maxP: '', ps: '', foot: '', sm: '', wf: '', maxAge: '', sort: 'ex' };
 UI.mres = null;
-UI.screens.market = function () {
-  if (!S.unlocked('market')) return UI.locked('market');
-  const f = UI.mf;
-  const sel = (key, opts, ph) => '<select class="inp" data-mf="' + key + '"><option value="">' + ph + '</option>' + opts.map(o => { const [v, n] = Array.isArray(o) ? o : [o, o]; return '<option value="' + U.esc(v) + '"' + (String(f[key]) === String(v) ? ' selected' : '') + '>' + U.esc(n) + '</option>'; }).join('') + '</select>';
-  const leagues = DB.leagues.slice().sort();
-  const clubs = f.league ? DB.clubs.filter(c => c.l === f.league).map(c => c.n).sort() : [];
-  const nats = DB.nations.slice().sort((a, b) => U.nationName(a).localeCompare(U.nationName(b), 'sk'));
-  const eds = Object.entries(C.EDITIONS).filter(([k]) => !['base', 'evo'].includes(k)).map(([k, v]) => [k, v.n]);
-  let res = '';
-  if (UI.mres) {
-    res = '<div class="sec-h"><h4>Výsledky (' + UI.mres.length + ')</h4><button class="btn sm ghost" data-act="mSearch">Obnoviť</button></div>' +
-      (UI.mres.length ? UI.mres.map((l, i) => { const c = Cards.get(l.k); return '<div class="irow" data-act="mBuyInfo" data-i="' + i + '">' + UI.card(c, 'xs') + '<div class="ir-main"><div class="ir-n">' + U.esc(c.n) + ' <span class="muted small">' + Cards.edName(c) + '</span></div><div class="ir-s">' + U.clubBadge(c.club, 'crest-sm') + U.flag(c.nat) + ' <span class="muted small">Končí za ' + U.time(l.exp) + '</span></div></div><div class="ir-r"><div class="bin">' + UI.coin + U.fmt(l.bin) + '</div><span class="muted small">Okamžite</span></div></div>'; }).join('') : '<div class="empty">Nič sa nenašlo. Uprav filtre.</div>');
-  }
-  return '<div class="pad"><div class="mf">' +
-    '<input class="inp full" placeholder="Meno hráča" value="' + U.esc(f.name) + '" data-mf="name">' +
-    sel('q', [['gold', 'Zlatá'], ['silver', 'Strieborná'], ['bronze', 'Bronzová'], ['special', 'Špeciálna'], ['icon', 'Ikona'], ['hero', 'Hrdina']], 'Kvalita') +
-    sel('rare', [['1', 'Vzácna'], ['0', 'Obyčajná']], 'Vzácnosť') +
-    sel('pos', C.POS_LIST.map(p => [p, C.posSk(p)]), 'Pozícia') +
-    sel('ed', eds, 'Edícia') +
-    sel('league', leagues, 'Liga') +
-    (f.league ? sel('club', clubs, 'Klub') : '') +
-    sel('nat', nats.map(n => [n, U.nationName(n)]), 'Národnosť') +
-    sel('g', [['0', 'Muži'], ['1', 'Ženy']], 'Pohlavie') +
-    sel('ps', DB.ps.slice().sort().map(p => [p, C.PLAYSTYLE_SK[p] || p]), 'PlayStyle') +
-    sel('foot', [['0', 'Pravá noha'], ['1', 'Ľavá noha']], 'Noha') +
-    sel('sm', [['3', '3★+ skill'], ['4', '4★+ skill'], ['5', '5★ skill']], 'Skill moves') +
-    sel('wf', [['3', '3★+ slabšia'], ['4', '4★+ slabšia'], ['5', '5★ slabšia']], 'Slabšia noha') +
-    '<input class="inp" type="number" placeholder="Rating od" value="' + U.esc(f.minR) + '" data-mf="minR"><input class="inp" type="number" placeholder="Rating do" value="' + U.esc(f.maxR) + '" data-mf="maxR">' +
-    '<input class="inp" type="number" placeholder="Cena od" value="' + U.esc(f.minP) + '" data-mf="minP"><input class="inp" type="number" placeholder="Cena do" value="' + U.esc(f.maxP) + '" data-mf="maxP">' +
-    '<input class="inp" type="number" placeholder="Vek max." value="' + U.esc(f.maxAge) + '" data-mf="maxAge">' +
-    sel('sort', [['ex', 'Končí najskôr'], ['pa', 'Cena ↑'], ['pd', 'Cena ↓'], ['rd', 'Rating ↓'], ['ra', 'Rating ↑']], 'Zoradenie') +
-    '</div><div class="row gap"><button class="btn ghost" data-act="mReset">Vymazať filtre</button><button class="btn wide" data-act="mSearch">' + U.ico('search') + ' Hľadať</button></div>' + res + '</div>';
-};
 document.addEventListener('change', e => {
   const s = e.target.closest('[data-mf]');
   if (s && UI.route === 'market') { UI.mf[s.dataset.mf] = s.value; if (s.dataset.mf === 'league') UI.mf.club = ''; if (s.tagName === 'SELECT') UI.refresh(); }
@@ -274,7 +230,7 @@ UI.screens.sb = function () {
   return '<div class="pad"><div class="mode-hero"><h3>Squad Battles</h3><div class="row between"><span>Body: <b>' + U.fmt(sb.pts) + '</b></span><span>Hodnotenie: <b>' + (tier ? tier.n : '–') + '</b></span></div>' +
     (next ? UI.bar(sb.pts, next.pts) + '<span class="muted small">Ďalší stupeň ' + next.n + ' pri ' + U.fmt(next.pts) + ' bodoch</span>' : '') +
     '<div class="muted small">Odmeny za ' + UI.cd(Promo.cycleEnd()) + ' · ' + (tier ? UI.rewText(tier.rew) : 'zatiaľ žiadne') + '</div></div>' +
-    '<h4>Súperi</h4>' + UI._sbOpp.map((t, i) => UI.teamLine(t, 'data-act="sbPick" data-i="' + i + '"')).join('') + '<p class="muted small">Súperi sa menia každých 30 minút.</p></div>';
+    '<h4>Súperi</h4>' + UI._sbOpp.map((t, i) => UI.teamLine(t, 'data-act="sbPick" data-i="' + i + '"')).join('') + '<p class="muted small">Súperi sa menia každý deň.</p></div>';
 };
 A.sbPick = function (d) {
   const t = UI._sbOpp[+d.i];
@@ -409,44 +365,6 @@ UI.kickoff = function (mode, opp, ctx) {
   const r = Modes.start(mode, opp, ctx);
   if (!r.ok) return UI.toast(r.msg, 'err');
   UI.showMatch();
-};
-UI.showMatch = function () {
-  const m = S.st.match;
-  if (!m) return;
-  let ov = U.$('#match');
-  if (!ov) { ov = U.h('<div id="match"></div>'); document.body.appendChild(ov); }
-  const hc = U.clubColors(m.home.club), ac = U.clubColors(m.away.club);
-  ov.innerHTML = '<div class="mt-top" style="--h1:' + hc[0] + ';--a1:' + ac[0] + '"><div class="mt-team">' + U.clubBadge(m.home.club, 'crest-md') + '<b>' + U.esc(m.home.name) + '</b></div><div class="mt-score"><div id="mt-sc">0 : 0</div><div id="mt-min" class="mt-min">0\'</div></div><div class="mt-team">' + U.clubBadge(m.away.club, 'crest-md') + '<b>' + U.esc(m.away.name) + '</b></div></div>' +
-    '<div class="mt-bar"><span class="mt-mode">' + ({ sb: 'Squad Battles', rivals: 'Divízie', champsq: 'Champions – kvalifikácia', champs: 'Champions – finále', draft: 'Draft', rush: 'Rush 5 na 5', friendly: 'Priateľský zápas' })[m.mode] + '</span><button class="mt-ff" id="mt-ff" data-act="forfeit">' + U.ico('flag') + 'Vzdať</button></div>' +
-    '<div class="mt-pitch"><div class="ball" id="mt-ball"></div></div>' +
-    '<div class="mt-stats" id="mt-stats"></div><div class="mt-feed" id="mt-feed"></div><div id="mt-end"></div>';
-  ov.classList.add('in');
-  clearInterval(UI._mt);
-  UI._mtShown = 0;
-  const tick = () => {
-    const mm = S.st.match;
-    if (!mm) { clearInterval(UI._mt); return; }
-    const clk = Sim.clock(mm);
-    const ev = Sim.visibleEvents(mm);
-    const goals = ev.filter(e => e.type === 'goal');
-    const sc = mm.forfeit ? mm.res.score : goals.length ? goals[goals.length - 1].sc : [0, 0];
-    U.$('#mt-sc').textContent = sc[0] + ' : ' + sc[1];
-    U.$('#mt-min').textContent = clk.phase === 'ht' ? 'Polčas' : clk.phase === 'ft' ? 'Koniec zápasu' : clk.min + '\'';
-    const prog = clk.phase === 'ft' ? 1 : U.clamp(clk.mv / (mm.res.len + 6), 0, 1);
-    const sh = [ev.filter(e => e.t === 0 && ['goal', 'save', 'miss'].includes(e.type)).length, ev.filter(e => e.t === 1 && ['goal', 'save', 'miss'].includes(e.type)).length];
-    const ot = [ev.filter(e => e.t === 0 && ['goal', 'save'].includes(e.type)).length, ev.filter(e => e.t === 1 && ['goal', 'save'].includes(e.type)).length];
-    U.$('#mt-stats').innerHTML = '<div class="ms"><b>' + mm.res.poss[0] + '%</b><span>Držanie lopty</span><b>' + mm.res.poss[1] + '%</b></div><div class="ms"><b>' + sh[0] + '</b><span>Strely</span><b>' + sh[1] + '</b></div><div class="ms"><b>' + ot[0] + '</b><span>Na bránu</span><b>' + ot[1] + '</b></div>' + UI.bar(prog * 100, 100, 'mt-prog');
-    if (ev.length !== UI._mtShown) {
-      const last = ev[ev.length - 1];
-      if (last && last.type === 'goal' && UI._mtShown) { const ov2 = U.$('#match'); ov2.classList.remove('goal-flash'); void ov2.offsetWidth; ov2.classList.add('goal-flash'); U.vibrate(80); }
-      UI._mtShown = ev.length;
-      U.$('#mt-feed').innerHTML = ev.slice().reverse().map(e => '<div class="fe fe-' + e.type + ' t' + e.t + '"><span class="fe-m">' + (e.m > (mm.res.len / 2) && e.h === 1 ? (mm.res.len / 2) + '+' + (e.m - mm.res.len / 2) : e.m > mm.res.len ? mm.res.len + '+' + (e.m - mm.res.len) : e.m) + '\'</span><span class="fe-i">' + ({ goal: U.ico('ball'), save: U.ico('save'), miss: U.ico('miss'), yellow: '<i class="ycard"></i>', red: '<i class="rcard"></i>', ff: U.ico('flag') })[e.type] + '</span><span>' + U.esc(e.txt) + '</span></div>').join('');
-    }
-    const ball = U.$('#mt-ball'); if (ball) { const t = Date.now() / 900; ball.style.left = (50 + Math.sin(t) * 35 + Math.sin(t * 2.3) * 8) + '%'; ball.style.top = (50 + Math.cos(t * 1.3) * 28) + '%'; }
-    if (clk.phase === 'ft') { clearInterval(UI._mt); const ff = U.$('#mt-ff'); if (ff) ff.remove(); UI.matchEnd(); }
-  };
-  tick();
-  UI._mt = setInterval(tick, 250);
 };
 UI.matchEnd = function () {
   const m = S.st.match;
@@ -593,18 +511,6 @@ A.scSubmit = function (d) {
 /* =====================================================================
    CIELE
    ===================================================================== */
-UI.screens.obj = function (tab) {
-  tab = tab || 'daily';
-  const o = S.st.obj;
-  const row = (kind, def, prog, claimed) => '<div class="obj ' + (claimed ? 'done' : '') + '"><div class="obj-m"><h4>' + U.esc(def.n) + '</h4><p class="muted small">' + U.esc(def.d) + '</p>' + UI.bar(prog, def.t) + '<div class="small">' + prog + '/' + def.t + ' · ' + UI.rewText(def.rew) + '</div></div>' +
-    (claimed ? '<span class="ok">✓</span>' : prog >= def.t ? '<button class="btn sm" data-act="objClaim" data-k="' + kind + '" data-id="' + def.id + '">Vyzdvihnúť</button>' : '') + '</div>';
-  let body = '';
-  if (tab === 'found') body = '<p class="muted small">Začiatočné ciele ťa prevedú celou hrou a dajú ti XP na rýchle úrovne.</p>' + C.FOUNDATIONS.map(f => row('f', f, o.found[f.id] || 0, o.foundClaimed[f.id])).join('');
-  else if (tab === 'daily') body = '<p class="muted small">Resetujú sa o polnoci.</p>' + C.DAILY.map(d => row('d', d, o.daily.prog[d.id] || 0, o.daily.claimed[d.id])).join('');
-  else body = '<p class="muted small">Nové ciele za ' + UI.cd(Promo.cycleEnd()) + '.</p>' + o.weekly.list.map(w => row('w', w, o.weekly.prog[w.id] || 0, o.weekly.claimed[w.id])).join('');
-  const cnt = k => (k === 'found' ? C.FOUNDATIONS.filter(f => !o.foundClaimed[f.id] && (o.found[f.id] || 0) >= f.t).length : k === 'daily' ? C.DAILY.filter(d => !o.daily.claimed[d.id] && (o.daily.prog[d.id] || 0) >= d.t).length : o.weekly.list.filter(w => !o.weekly.claimed[w.id] && (o.weekly.prog[w.id] || 0) >= w.t).length);
-  return '<div class="tabs">' + [['daily', 'Denné'], ['weekly', 'Týždenné'], ['found', 'Začiatok']].map(([k, n]) => '<button class="' + (k === tab ? 'on' : '') + '" data-act="go" data-r="obj" data-a="' + k + '">' + n + (cnt(k) ? ' <i class="dot">' + cnt(k) + '</i>' : '') + '</button>').join('') + '</div><div class="pad">' + body + '</div>';
-};
 A.objClaim = function (d) { const got = Obj.claim(d.k, d.id); if (got) { S.notify(); Snd.coin(); UI.toast('Získané: ' + got.join(', '), 'ok'); UI.refresh(); } };
 
 /* =====================================================================

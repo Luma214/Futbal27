@@ -124,39 +124,6 @@ A.openAll = function () {
   S.notify();
   UI.resultsOverlay(list.length + ' balíčkov', uids);
 };
-UI.resultsOverlay = async function (title, uids) {
-  if (U.$('.pack-ov')) return;
-  const ctl = { skip: false, wake: null, phase: 'anim', done: false };
-  const wait = ms => new Promise(r => { if (ctl.skip) return r(); const t = setTimeout(r, ms); ctl.wake = () => { clearTimeout(t); r(); }; });
-  const ov = U.h('<div class="pack-ov"><div class="po-head"><span class="po-t">' + U.esc(title) + '</span><button class="po-x skip"><span>Preskočiť</span>' + U.ico('chev') + '</button></div><div class="po-body"><div class="po-stage"></div></div><div class="po-foot"></div></div>');
-  document.body.appendChild(ov);
-  const head = U.$('.po-x', ov), stage = U.$('.po-stage', ov), foot = U.$('.po-foot', ov);
-  UI.pushNav('o'); UI._packNav = true;
-  let resolveAct = null;
-  const close = () => { if (ctl.done) return; ctl.done = true; UI._packBack = null; if (UI._packNav) { UI._packNav = false; UI.popNav(1); } ov.classList.add('out'); setTimeout(() => ov.remove(), 250); };
-  const headAction = () => { if (ctl.phase === 'anim') { ctl.skip = true; if (ctl.wake) ctl.wake(); } else if (resolveAct) resolveAct('later'); };
-  head.addEventListener('click', e => { e.stopPropagation(); headAction(); });
-  UI._packBack = function () { UI._packNav = false; headAction(); if (!ctl.done) { UI.pushNav('o'); UI._packNav = true; } };
-  const sorted = uids.filter(u => S.item(u)).sort((a, b) => S.card(b).r - S.card(a).r);
-  const best = sorted.length ? S.card(sorted[0]) : null;
-  if (best) {
-    const color = best.legend ? 'icon' : best.special ? 'special' : best.r >= 86 ? 'walk' : best.tier;
-    ov.classList.add('flash-' + color); Snd.whoosh();
-    stage.innerHTML = '<div class="rays rays-' + color + '"></div><div class="burst burst-' + color + '"></div>';
-    await wait(900);
-    if (best.r >= 86 || best.special) await UI.walkout(ov, best, wait);
-  }
-  ctl.phase = 'result';
-  head.classList.remove('skip'); head.innerHTML = U.ico('x');
-  ov.classList.remove('flash-gold', 'flash-silver', 'flash-bronze', 'flash-special', 'flash-icon', 'flash-walk', 'walkout');
-  stage.innerHTML = (best ? '<div class="po-best">' + UI.card(best, 'l', { untr: !S.item(sorted[0]).t }) + '<div class="po-bn">' + U.esc(best.fn || best.n) + '</div></div>' : '') +
-    '<div class="po-sub">Spolu ' + sorted.length + ' predmetov</div><div class="po-grid">' + sorted.slice(1).map((u, i) => '<div class="po-card" style="animation-delay:' + Math.min(i, 20) * 30 + 'ms">' + UI.card(S.card(u), 'm', { untr: !S.item(u).t }) + (S.clubHasDup(S.item(u)) ? '<span class="dup">DUPLIKÁT</span>' : '') + '</div>').join('') + '</div>';
-  foot.innerHTML = '<button class="btn" data-pa="club">Nové do klubu</button><button class="btn ghost" data-pa="later">Vyriešiť neskôr</button>';
-  const act = await new Promise(r => { resolveAct = r; U.$$('[data-pa]', foot).forEach(b => b.addEventListener('click', () => r(b.dataset.pa))); });
-  if (act === 'club') { let n = 0; for (const u of uids) if (S.item(u) && !S.clubHasDup(S.item(u))) { S.sendToClub(u); n++; } UI.toast(n + ' predmetov poslaných do klubu.'); }
-  close(); S.notify();
-  if (S.st.unassigned.length) UI.go('unassigned'); else UI.refresh();
-};
 
 /* =====================================================================
    PRESTUPY – hub, trh s dlaždicovými filtrami, licitovanie, sledované
@@ -317,7 +284,7 @@ UI.showMatch = function () {
   if (!ov) { ov = U.h('<div id="match"></div>'); document.body.appendChild(ov); }
   const hc = U.clubColors(m.home.club), ac = U.clubColors(m.away.club);
   ov.innerHTML = '<div class="mt-top" style="--h1:' + hc[0] + ';--a1:' + ac[0] + '"><div class="mt-team">' + U.clubBadge(m.home.club, 'crest-md') + '<b>' + U.esc(m.home.name) + '</b></div><div class="mt-score"><div id="mt-sc">0 : 0</div><div id="mt-min" class="mt-min">0\'</div></div><div class="mt-team">' + U.clubBadge(m.away.club, 'crest-md') + '<b>' + U.esc(m.away.name) + '</b></div></div>' +
-    '<div class="mt-bar"><span class="mt-mode">' + ({ sb: 'Squad Battles', rivals: 'Divízie', champsq: 'Champions – kvalifikácia', champs: 'Champions – finále', draft: 'Draft', rush: 'Rush 5 na 5', friendly: 'Priateľský zápas' })[m.mode] + '</span><span class="mt-btns"><button class="mt-ff mt-pz" id="mt-pz" data-act="matchPause">⏸ Pauza</button><button class="mt-ff" id="mt-ff" data-act="forfeit">' + U.ico('flag') + 'Vzdať</button></span></div>' +
+    '<div class="mt-bar"><span class="mt-mode">' + ({ sb: 'Squad Battles', rivals: 'Divízie', champsq: 'Champions – kvalifikácia', champs: 'Champions – finále', draft: 'Draft', rush: 'Rush 5 na 5', friendly: 'Priateľský zápas', cup: 'Turnaj – ' + ((typeof Comp !== 'undefined' && S.st.cup) ? Comp.CUP_NAMES[Math.min(2, S.st.cup.round)] : ''), online: 'Online' })[m.mode] + '</span><span class="mt-btns"><button class="mt-ff mt-pz" id="mt-pz" data-act="matchPause">⏸ Pauza</button><button class="mt-ff" id="mt-ff" data-act="forfeit">' + U.ico('flag') + 'Vzdať</button></span></div>' +
     '<div class="mp" style="--h1:' + hc[0] + ';--a1:' + ac[0] + '"><div class="mp-field"><i class="mp-c"></i><i class="mp-bl"></i><i class="mp-br"></i><i class="mp-gl"></i><i class="mp-gr"></i></div><div class="mp-lbl l">' + U.esc(U.clubAbbr(m.home.club)) + ' ⟶</div><div class="mp-lbl r">⟵ ' + U.esc(U.clubAbbr(m.away.club)) + '</div><div class="ball" id="mt-ball"></div><div class="mp-pop" id="mt-pop"></div></div>' +
     '<div class="mt-sec"><div class="mt-h">Moment zápasu</div><svg id="mt-mom" viewBox="0 0 300 60" preserveAspectRatio="none"></svg></div>' +
     '<div class="mt-sec"><div class="mt-stats" id="mt-stats"></div></div><div class="mt-h pad-h">Komentár</div><div class="mt-feed" id="mt-feed"></div><div class="mt-h pad-h">Známky naživo</div><div class="mt-live" id="mt-live"></div><div id="mt-end"></div>';
