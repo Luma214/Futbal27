@@ -64,7 +64,10 @@ Cloud.readRedirect = function () {
 };
 Cloud.setSession = async function (tok) {
   Cloud.auth = { access_token: tok.access_token, refresh_token: tok.refresh_token, expires_at: tok.expires_at, user: tok.user || null };
-  if (!Cloud.auth.user) Cloud.auth.user = await Cloud.fetch('/auth/v1/user', { auth: false, headers: { Authorization: 'Bearer ' + tok.access_token } });
+  if (!Cloud.auth.user) {
+    try { const pl = JSON.parse(decodeURIComponent(escape(atob(tok.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); Cloud.auth.user = { id: pl.sub, email: pl.email || '' }; } catch (e) { /* skúsi server */ }
+    if (!Cloud.auth.user || !Cloud.auth.user.id) Cloud.auth.user = await Cloud.fetch('/auth/v1/user', { auth: false, headers: { Authorization: 'Bearer ' + tok.access_token } });
+  }
   Cloud.ls(Cloud.AUTH_KEY, Cloud.auth);
 };
 Cloud.ensureToken = async function () {
