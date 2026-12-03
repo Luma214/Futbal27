@@ -3,11 +3,11 @@
 
 const C = {};
 
-C.VERSION = '1.7.1';
-C.MATCH_COIN_MULT = 1.6; /* v1.3: mince sa zarábajú hraním */
+C.VERSION = '1.8.0';
+C.MATCH_COIN_MULT = 1.25; /* v1.8: pomalší progres (predtým 1.6) */
 C.SAVE_VERSION = 1;
-C.PERIOD_MS = 30 * 60 * 1000;          // promo „týždeň“ = 30 minút
-C.REWARD_CYCLE_MS = 24 * 60 * 60 * 1000; // týždenné odmeny = 24 h
+C.PERIOD_MS = 24 * 60 * 60 * 1000;     // v1.8: promo „deň“ – každý deň nové karty, edícia podľa kalendára
+C.REWARD_CYCLE_MS = 7 * 24 * 60 * 60 * 1000; // v1.8: týždenné odmeny naozaj raz za 7 dní
 C.HALF_MS = 30000;                       // jeden polčas = 30 sekúnd
 C.HT_MS = 4000;                          // prestávka
 C.TAX = 0.05;
@@ -122,7 +122,7 @@ C.EDITIONS = {
   hall: { n: 'Sieň slávy FUT', short: 'SIEŇ SLÁVY', theme: 'hall', boost: [6, 8], minR: 84 },
   evo: { n: 'Evolúcia', short: 'EVOLÚCIA', theme: 'evo' }
 };
-/* rotácia promo udalostí – každých 30 minút ďalšia */
+/* edície prom – od v1.8 sa vyberajú podľa kalendára (Promo.edOf), tento zoznam ostáva pre staršie odkazy */
 C.PROMO_CYCLE = ['otw', 'ee', 'sp', 'fs', 'trb', 'hw', 'tb', 'rtf', 'wc', 'toty', 'fb', 'tots', 'ss', 'hall'];
 
 /* ---------- Ikony a Hrdinovia (vlastné hodnotenia) ---------- */
@@ -300,15 +300,15 @@ C.levelReward = function (lvl) {
 C.DIVISIONS = [
   { n: 'Divízia 10', need: 3, r: 64, rew: { coins: 1500, pack: 'u_gold' } },
   { n: 'Divízia 9', need: 3, r: 68, rew: { coins: 2000, pack: 'u_gold' } },
-  { n: 'Divízia 8', need: 4, r: 71, rew: { coins: 3000, pack: 'u_pgold' } },
-  { n: 'Divízia 7', need: 4, r: 74, rew: { coins: 4000, pack: 'u_pgold' } },
-  { n: 'Divízia 6', need: 4, r: 77, rew: { coins: 5000, pack: 'u_rare' } },
-  { n: 'Divízia 5', need: 5, r: 80, rew: { coins: 7000, pack: 'u_rare' } },
-  { n: 'Divízia 4', need: 5, r: 82, rew: { coins: 9000, pack: 'u_10x80' } },
-  { n: 'Divízia 3', need: 5, r: 84, rew: { coins: 12000, pack: 'u_10x82' } },
-  { n: 'Divízia 2', need: 6, r: 86, rew: { coins: 16000, pack: 'u_jumbo' } },
-  { n: 'Divízia 1', need: 6, r: 88, rew: { coins: 22000, pack: 'u_5x84' } },
-  { n: 'Elite', need: 999, r: 90, rew: { coins: 35000, pack: 'u_2x86' } }
+  { n: 'Divízia 8', need: 4, r: 72, rew: { coins: 3000, pack: 'u_pgold' } },
+  { n: 'Divízia 7', need: 5, r: 75, rew: { coins: 4000, pack: 'u_pgold' } },
+  { n: 'Divízia 6', need: 5, r: 78, rew: { coins: 5000, pack: 'u_rare' } },
+  { n: 'Divízia 5', need: 7, r: 81, rew: { coins: 7000, pack: 'u_rare' } },
+  { n: 'Divízia 4', need: 8, r: 83, rew: { coins: 9000, pack: 'u_10x80' } },
+  { n: 'Divízia 3', need: 10, r: 85, rew: { coins: 12000, pack: 'u_10x82' } },
+  { n: 'Divízia 2', need: 12, r: 87, rew: { coins: 16000, pack: 'u_jumbo' } },
+  { n: 'Divízia 1', need: 14, r: 89, rew: { coins: 22000, pack: 'u_5x84' } },
+  { n: 'Elite', need: 999, r: 91, rew: { coins: 35000, pack: 'u_2x86' } }
 ];
 /* Squad Battles – obtiažnosti a body */
 C.SB_DIFF = [

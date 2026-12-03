@@ -13,6 +13,12 @@ const Intro = {
       ['🎁', 'Balíčky', 'Tunel, zástavy a žiariaca karta ako vo FIFA'],
       ['📦', 'Nové predmety', 'Ponechať, na trh, rýchly predaj'],
       ['📋', 'Úlohy a Tím', 'Úlohy s odmenou, veľká formácia']
+    ] },
+    '1.8.0': { t: 'NOVÁ SEZÓNA', items: [
+      ['🏆', 'Súťaže', 'Online Divízie, Champions, ligy a turnaj'],
+      ['📈', 'Sezónny pas', '50 úrovní, sezóny po 6 týždňoch'],
+      ['🔄', 'Výmena a album', 'Karty s priateľmi, album, wishlist'],
+      ['🌟', 'Karty 92–99', 'Promá podľa kalendára, TOTY, Prime Ikony']
     ] }
   },
   el: null, timers: [], done: false
@@ -47,7 +53,7 @@ Intro.css = `
 @keyframes ioPt{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-140px)}}
 #intro .io-hero{position:absolute;left:0;right:0;top:78%;text-align:center;opacity:0;z-index:6;transition:top .9s cubic-bezier(.6,0,.2,1)}
 #intro .io-hero small{display:block;font-size:15px;font-weight:800;letter-spacing:.32em;color:var(--acc,#3ef0b4);text-shadow:0 0 12px #3ef0b488}
-#intro .io-hero big{display:block;font-size:54px;font-weight:900;font-style:italic;line-height:.95;text-shadow:0 4px 24px #000c}
+#intro .io-hero big{display:block;white-space:nowrap;font-size:min(54px,12.5vw);font-weight:900;font-style:italic;line-height:.95;text-shadow:0 4px 24px #000c}
 #intro.s3 .io-hero{animation:ioSlam .5s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes ioSlam{0%{opacity:0;transform:scale(2.6)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
 #intro.shake{animation:ioShake .35s ease}

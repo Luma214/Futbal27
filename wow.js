@@ -11,21 +11,6 @@ C.CHANGELOG = {
   '1.3.0': ['☁ Účet cez Google a cloud save']
 };
 
-/* ---------- walkout+ ---------- */
-(function () {
-  const orig = UI.walkout;
-  UI.walkout = async function (ov, c, wait) {
-    wait = wait || U.sleep;
-    const stage = U.$('.po-stage', ov);
-    const tier = c.legend ? 'icon' : c.special ? 'special' : 'gold';
-    stage.innerHTML = '<div class="wo-pre wo-' + tier + '"><div class="wo-beam"></div><div class="wo-spark"></div><div class="wo-txt">' + (c.legend ? 'IKONA' : c.r >= 90 ? 'WALKOUT' : c.special ? 'ŠPECIÁL' : 'WALKOUT') + '</div></div>';
-    U.vibrate([60, 40, 60]); Snd.whoosh();
-    if (typeof Pad !== 'undefined') Pad.rumble(400, 0.8);
-    await wait(1100);
-    await orig.call(this, ov, c, wait);
-    if (typeof Pad !== 'undefined') Pad.rumble(300, 1);
-  };
-})();
 
 /* ---------- najlepšie ťahy ---------- */
 (function () {

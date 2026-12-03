@@ -180,12 +180,19 @@ Cards.positions = c => [c.pos].concat(c.alt);
 Cards.inPos = (c, slotPos) => c.pos === slotPos || c.alt.includes(slotPos);
 
 /* =====================================================================
-   PROMO KALENDÁR (každých 30 minút)
+   PROMO KALENDÁR (od v1.8 každý deň, edícia podľa mesiaca)
    ===================================================================== */
 const Promo = { cache: new Map() };
 Promo.period = () => Math.floor(Date.now() / C.PERIOD_MS);
 Promo.nextAt = () => (Promo.period() + 1) * C.PERIOD_MS;
-Promo.edOf = p => C.PROMO_CYCLE[((p % C.PROMO_CYCLE.length) + C.PROMO_CYCLE.length) % C.PROMO_CYCLE.length];
+/* v1.8: promo podľa kalendára ako vo FIFA – každý mesiac dve polovice */
+C.PROMO_CAL = { 1: ['ee', 'toty'], 2: ['fs', 'trb'], 3: ['fb', 'sp'], 4: ['trb', 'rtf'], 5: ['tots', 'tots'], 6: ['ss', 'ss'], 7: ['ss', 'hall'], 8: ['hall', 'otw'], 9: ['otw', 'ee'], 10: ['hw', 'hw'], 11: ['rtf', 'tb'], 12: ['wc', 'wc'] };
+Promo.edOf = function (p) {
+  const d = new Date(p * C.PERIOD_MS + 12 * 3600000);
+  const m = d.getUTCMonth() + 1, day = d.getUTCDate();
+  if (m === 1 && day < 12) return 'ee';
+  return C.PROMO_CAL[m][day < 16 ? 0 : 1];
+};
 Promo.cycle = () => Math.floor(Date.now() / C.REWARD_CYCLE_MS);
 Promo.cycleEnd = () => (Promo.cycle() + 1) * C.REWARD_CYCLE_MS;
 
@@ -263,7 +270,7 @@ Promo.available = function () {
    CENY A TRH
    ===================================================================== */
 const Price = {};
-Price.GOLD = { 75: 400, 76: 450, 77: 500, 78: 600, 79: 700, 80: 900, 81: 1200, 82: 1900, 83: 3600, 84: 6800, 85: 11500, 86: 18000, 87: 27000, 88: 43000, 89: 68000, 90: 110000, 91: 175000, 92: 270000, 93: 410000, 94: 620000, 95: 900000, 96: 1300000, 97: 1850000, 98: 2600000, 99: 3600000 };
+Price.GOLD = { 75: 400, 76: 450, 77: 500, 78: 600, 79: 700, 80: 900, 81: 1300, 82: 2100, 83: 4200, 84: 8500, 85: 14500, 86: 23000, 87: 35000, 88: 54000, 89: 82000, 90: 125000, 91: 175000, 92: 270000, 93: 410000, 94: 620000, 95: 900000, 96: 1300000, 97: 1850000, 98: 2600000, 99: 3600000 };
 Price.ICON = r => Math.round(260000 * Math.pow(1.34, Math.max(0, r - 85)));
 Price.SPECIAL_MULT = { totw: 1.35, potm: 1.6, ee: 1.7, otw: 1.4, sp: 1.6, fs: 1.8, trb: 1.7, hw: 1.7, tb: 1.8, wc: 1.8, fb: 1.9, rtf: 1.6, ss: 2.1, tots: 2.2, toty: 2.6, hall: 2.3 };
 
