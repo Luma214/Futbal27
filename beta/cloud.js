@@ -23,6 +23,13 @@ Cloud.devName = function () {
   const os = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Iné';
   return os + (UI.isHomeApp && UI.isHomeApp() ? ' (ikona)' : ' (prehliadač)');
 };
+Cloud.devKind = function () {
+  const ua = navigator.userAgent || '';
+  const os = /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Iné';
+  const app = (UI.isHomeApp && UI.isHomeApp()) ? 'aplikácia' : /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'Facebook' : /TikTok|musical_ly/i.test(ua) ? 'TikTok' : /Messenger/.test(ua) ? 'Messenger' :
+    /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'prehliadač';
+  return os + ' · ' + app;
+};
 Cloud.meta = () => Cloud.ls(Cloud.META_KEY) || {};
 Cloud.setMeta = m => Cloud.ls(Cloud.META_KEY, Object.assign(Cloud.meta(), m));
 Cloud.uid = () => Cloud.auth && Cloud.auth.user && Cloud.auth.user.id;
@@ -201,7 +208,7 @@ A.cloudKeepCloud = function () { UI.closeAll(); const c = Cloud._conflict; Cloud
 /* ---------- počítadlo, zápasy, novinky ---------- */
 Cloud.heartbeat = function () {
   if (document.hidden || !navigator.onLine) return;
-  Cloud.rpc('heartbeat', { p_device: Cloud.device() }).catch(() => {});
+  Cloud.rpc('heartbeat', { p_device: Cloud.device(), p_kind: Cloud.devKind() }).catch(() => {});
 };
 Cloud.loadStats = async function () {
   try { Cloud.stats = await Cloud.rpc('get_stats', {}, { auth: false }); } catch (e) { /* offline */ }
@@ -397,11 +404,11 @@ A.newsHide = function (d) { Cloud.ls('f27_news_seen', +d.id); UI.refresh(); };
 A.loginHintHide = function (d, e) { Cloud.ls('f27_login_hint', 1); UI.refresh(); };
 
 /* ---------- ADMIN ---------- */
-UI.adminTab = 'give';
+UI.adminTab = 'visits';
 UI.screens.admin = function (tab) {
   if (!Cloud.isAdmin()) return '<div class="pad empty">Len pre admina.</div>';
   tab = tab || UI.adminTab; UI.adminTab = tab;
-  const tabs = [['give', 'Pridať'], ['news', 'Novinky'], ['reports', 'Hlásenia'], ['players', 'Hráči']];
+  const tabs = [['visits', '📊 Návštevy'], ['give', 'Pridať'], ['news', 'Novinky'], ['reports', 'Hlásenia'], ['players', 'Hráči']];
   const bar = '<div class="tabs">' + tabs.map(([k, n]) => '<button class="' + (k === tab ? 'on' : '') + '" data-act="go" data-r="admin" data-a="' + k + '">' + n + '</button>').join('') + '</div>';
   let body = '';
   if (tab === 'give') {
@@ -410,6 +417,8 @@ UI.screens.admin = function (tab) {
       '<h4>Balíček</h4><div class="row gap"><select class="inp" id="ad-pack">' + Object.keys(packs).map(k => '<option value="' + k + '">' + U.esc(packs[k].n || k) + '</option>').join('') + '</select><button class="btn" data-act="adPack">Otvoriť</button></div>' +
       '<h4>Hráč</h4><input class="inp" id="ad-q" placeholder="Meno hráča (napr. Mbappé)"><div id="ad-res" class="ad-res"></div>';
     UI.after = () => { const q = U.$('#ad-q'); if (q) q.addEventListener('input', () => { clearTimeout(UI._adT); UI._adT = setTimeout(UI.adSearch, 250); }); };
+  } else if (tab === 'visits') {
+    body = '<div id="ad-vis" class="muted">Načítavam…</div>'; UI.after = UI.adLoadVisits;
   } else if (tab === 'news') {
     body = '<h4>Nová novinka</h4><input class="inp" id="nw-t" maxlength="80" placeholder="Nadpis"><textarea class="inp" id="nw-b" rows="3" maxlength="1000" placeholder="Text (nepovinné)"></textarea><button class="btn wide" data-act="adNews">Zverejniť</button><h4>Zverejnené</h4><div id="ad-news" class="muted">Načítavam…</div>';
     UI.after = UI.adLoadNews;
@@ -468,6 +477,35 @@ UI.adLoadPlayers = async function () {
 A.adRole = async function (d) {
   const nick = U.$('#ad-nick').value.trim(); if (!nick) return;
   try { const ok = await Cloud.rpc('admin_set_role', { p_nickname: nick, p_role: d.r }); UI.toast(ok ? 'Hotovo: ' + U.esc(nick) + ' = ' + d.r : 'Hráč s touto prezývkou neexistuje.', ok ? 'ok' : 'err'); UI.adLoadPlayers(); }
+  catch (e) { UI.toast('Chyba: ' + U.esc(e.message), 'err'); }
+};
+
+/* ---------- návštevnosť (admin) ---------- */
+UI.adDur = function (sec) { sec = sec || 0; if (sec < 60) return sec ? '< 1 min' : '0 min'; const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60); return h ? h + ' h ' + m + ' min' : m + ' min'; };
+UI.adWhen = function (t) { const d = new Date(t); return d.toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric' }) + ' ' + d.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' }); };
+UI.adLoadVisits = async function () {
+  const el = U.$('#ad-vis'); if (!el) return;
+  let r; try { r = await Cloud.rpc('admin_visits', { p_device: Cloud.device() }); } catch (e) { el.innerHTML = '<p>Chyba: ' + U.esc(e.message) + '</p>'; return; }
+  if (!U.$('#ad-vis')) return;
+  const days = r.days || [], today = days.find(d => d.day === r.today) || { n: 0, sec: 0, m: 0 };
+  const week = days.filter(d => (new Date(r.today) - new Date(d.day)) / 864e5 < 7);
+  const others = (r.list || []).filter(x => !x.own), mine = (r.list || []).filter(x => x.own);
+  const me = r.me;
+  const row = x => '<div class="vis-row' + (x.own ? ' own' : '') + '"><div><b>' + U.esc(x.kind || 'neznáme zariadenie') + '</b>' + (x.acc ? ' <span class="tag">účet</span>' : '') + (x.id === Cloud.device() ? ' <span class="tag">toto</span>' : '') +
+    '<p class="muted small">prvýkrát ' + UI.adWhen(x.first) + ' · naposledy ' + UI.adWhen(x.last) + '</p><p class="small">⏱ spolu <b>' + UI.adDur(x.sec) + '</b> · dnes ' + UI.adDur(x.tsec) + ' · návštevy ' + (x.ses || 0) + ' · zápasy ' + (x.m || 0) + '</p></div>' +
+    (x.acc && x.own ? '' : '<button class="btn sm ' + (x.own ? 'ghost' : '') + '" data-act="adMine" data-id="' + U.esc(x.id) + '" data-v="' + (x.own ? '0' : '1') + '">' + (x.own ? 'Nie je moje' : 'Moje') + '</button>') + '</div>';
+  el.innerHTML = '<p class="muted small">Rátajú sa všetci – aj bez prihlásenia. Tvoje zariadenia sa nerátajú (prihlásené sa vylúčia samé, ostatné označ „Moje“).</p>' +
+    '<div class="vis-kpi"><div><b>' + today.n + '</b><span>ľudí dnes</span></div><div><b>' + (r.new_today || 0) + '</b><span>nových dnes</span></div><div><b>' + UI.adDur(today.sec) + '</b><span>hrali dnes</span></div><div><b>' + r.total + '</b><span>ľudí celkovo</span></div></div>' +
+    (me && !me.mine ? '<div class="note">Toto zariadenie sa ráta ako cudzí hráč. <button class="btn sm" data-act="adMine" data-id="' + U.esc(me.id) + '" data-v="1">Toto zariadenie je moje</button></div>' : '') +
+    '<h4>Posledné dni</h4><div class="vis-days">' + (days.length ? days.map(d => '<div><span>' + new Date(d.day).toLocaleDateString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric' }) + '</span><b>' + d.n + ' ľudí</b><span class="muted">' + UI.adDur(d.sec) + ' · ' + (d.m || 0) + ' záp.</span></div>').join('') : '<p>Zatiaľ nič.</p>') + '</div>' +
+    '<p class="muted small">Za 7 dní: ' + UI.adDur(week.reduce((a, d) => a + (d.sec || 0), 0)) + ' hrania. Čas sa meria od 4.12. 2026 večer.</p>' +
+    '<h4>Hráči (' + others.length + ')</h4>' + (others.map(row).join('') || '<p>Zatiaľ nikto.</p>') +
+    '<h4>Tvoje zariadenia (' + mine.length + ')</h4>' + mine.map(row).join('') +
+    '<button class="btn wide ghost" data-act="adVisRefresh">↻ Obnoviť</button>';
+};
+A.adVisRefresh = () => UI.adLoadVisits();
+A.adMine = async function (d) {
+  try { await Cloud.rpc('admin_mark_mine', { p_device: d.id, p_mine: d.v === '1' }); UI.toast(d.v === '1' ? 'Označené ako tvoje ✓' : 'Odznačené', 'ok'); UI.adLoadVisits(); }
   catch (e) { UI.toast('Chyba: ' + U.esc(e.message), 'err'); }
 };
 

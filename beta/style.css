@@ -787,3 +787,14 @@ html.cons .screen > .pad:has(> .hub) { grid-template-columns: minmax(0, 1.15fr) 
 html.cons .screen > .pad:has(> .hub) { grid-auto-flow: row dense; }
 html.cons .pad > .hub { grid-row: span 3; }
 html.cons .pad > .hub { overflow: hidden; border-radius: 16px; }
+
+/* admin – návštevy */
+.vis-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.vis-kpi>div{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 6px;text-align:center}
+.vis-kpi b{display:block;font-size:18px;line-height:1.15;color:var(--acc,#3ff0b2)}
+.vis-kpi span{font-size:11px;opacity:.75}
+.vis-days{display:flex;flex-direction:column;gap:4px}
+.vis-days>div{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:6px 10px;background:rgba(255,255,255,.04);border-radius:8px;font-size:13px}
+.vis-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px;margin:6px 0;background:rgba(255,255,255,.05);border-radius:12px}
+.vis-row.own{opacity:.6}
+.vis-row p{margin:2px 0 0}
