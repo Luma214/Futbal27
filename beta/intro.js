@@ -61,6 +61,12 @@ const Intro = {
       ['🎨', 'Edície', 'Každá edícia vlastné farby a textúru'],
       ['👤', 'Silueta', 'Čistý tieň hráča namiesto tváre'],
       ['📊', 'Štatistiky', 'Prehľadne v dvoch stĺpcoch']
+    ] },
+    '1.9.2': { t: 'SQUAD BUILDER SHOWDOWN', items: [
+      ['🎡', 'Koleso šťastia', 'Podmienka pre každé kolo'],
+      ['🤫', 'Tajný výber', 'Hráči z celej hry, rovnaké šance'],
+      ['❓', 'Hádanie', 'Uhádnutý hráč = bronzový'],
+      ['🏠', 'Online aj Spolu', 'Hraj s kamarátom či rodinou']
     ] }
   },
   el: null, timers: [], done: false
