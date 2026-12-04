@@ -1,0 +1,456 @@
+/* =====================================================================
+   Football 27 – KARTY A VŠETKY EDÍCIE (Krok 1)
+   Prémiový štítový tvar s dvojitým rámom, vlastnými textúrami a siluetou
+   ===================================================================== */
+
+.fc {
+  --c1: #e8c35a;
+  --c2: #b6892a;
+  --c3: #fff2c2;
+  --rim: #ffe89e;
+  --rim2: rgba(255, 255, 255, 0.35);
+  --tx: #2b1d00;
+  --sil: rgba(35, 22, 4, 0.42);
+  --tex: repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0 0.25em, transparent 0.25em 0.9em);
+  position: relative;
+  width: 10em;
+  height: 14em;
+  font-size: 10px;
+  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+  flex: none;
+  color: var(--tx);
+  cursor: pointer;
+  user-select: none;
+  filter: drop-shadow(0 0.35em 0.65em rgba(0, 0, 0, 0.65));
+}
+
+/* Štítový tvar s hornými oblúkmi a spodným špicom */
+.fc .fc-bg,
+.fc .fc-shine {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    50% 0%,
+    63% 3.5%,
+    88% 3.5%,
+    100% 9%,
+    100% 85%,
+    89% 92%,
+    50% 100%,
+    11% 92%,
+    0% 85%,
+    0% 9%,
+    12% 3.5%,
+    37% 3.5%
+  );
+}
+
+.fc .fc-bg {
+  background:
+    radial-gradient(115% 65% at 32% 4%, var(--c3) 0%, transparent 56%),
+    linear-gradient(165deg, var(--c1) 0%, var(--c2) 100%);
+  box-shadow: inset 0 0 0 0.16em var(--rim);
+}
+
+/* Vnútorný dvojitý rámik a textúra edície */
+.fc .fc-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0.28em;
+  clip-path: inherit;
+  border: 0.11em solid var(--rim2);
+  background: var(--tex);
+}
+
+/* Horný ozdobný odznak / korunka na vrchu štítu */
+.fc::before {
+  content: '';
+  position: absolute;
+  top: 0.18em;
+  left: 50%;
+  width: 0.75em;
+  height: 0.45em;
+  transform: translateX(-50%);
+  background: var(--rim);
+  clip-path: polygon(50% 0%, 100% 55%, 75% 100%, 25% 100%, 0% 55%);
+  z-index: 4;
+  opacity: 0.9;
+}
+
+/* Odlesk */
+.fc .fc-shine {
+  background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.42) 49%, transparent 62%);
+  background-size: 250% 100%;
+  animation: shine 4.5s infinite;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Čistá silueta / tieň hráča (bez tváre) */
+.fc-face.fc-sil {
+  position: absolute;
+  right: 7%;
+  top: 8%;
+  width: 64%;
+  height: 49%;
+  color: var(--sil);
+  -webkit-mask-image: linear-gradient(#000 76%, transparent 100%);
+  mask-image: linear-gradient(#000 76%, transparent 100%);
+  z-index: 1;
+}
+
+/* Rating, pozícia, názov edície a meno */
+.fc-r {
+  position: absolute;
+  left: 11%;
+  top: 9%;
+  font-size: 2.75em;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  z-index: 2;
+  text-shadow: 0 0.04em 0.12em rgba(0, 0, 0, 0.25);
+}
+
+.fc-p {
+  position: absolute;
+  left: 12%;
+  top: 29.5%;
+  font-size: 1.08em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  z-index: 2;
+}
+
+/* Malý odznak klubu pod pozíciou vľavo (ako na šablóne) */
+.fc-left-crest {
+  position: absolute;
+  left: 11.5%;
+  top: 39%;
+  z-index: 2;
+}
+
+.fc-ed {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 50.5%;
+  text-align: center;
+  font-size: 0.54em;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.92;
+  z-index: 2;
+}
+
+.fc-name {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 54.8%;
+  text-align: center;
+  font-size: 1.28em;
+  font-weight: 800;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.02em;
+  z-index: 2;
+}
+
+.fc-frame {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 63.2%;
+  height: 0.07em;
+  background: linear-gradient(90deg, transparent, currentColor 20%, currentColor 80%, transparent);
+  opacity: 0.38;
+  z-index: 2;
+}
+
+/* Štatistiky v dvoch stĺpcoch */
+.fc-stats {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  top: 65%;
+  display: flex;
+  z-index: 2;
+}
+
+.fc-stats > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.04em;
+}
+
+.fc-stats > div + div {
+  border-left: 0.07em solid color-mix(in srgb, currentColor 35%, transparent);
+  padding-left: 0.55em;
+}
+
+.fc-stats > div:first-child {
+  padding-right: 0.4em;
+}
+
+.fc-stats span {
+  display: flex;
+  align-items: baseline;
+  gap: 0.32em;
+  line-height: 1.05;
+}
+
+.fc-stats b {
+  font-size: 1.05em;
+  font-weight: 800;
+  min-width: 1.15em;
+  text-align: right;
+}
+
+.fc-stats i {
+  font-style: normal;
+  font-size: 0.72em;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+/* Spodné ikony (vlajka, liga, klub) */
+.fc-side {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 88.2%;
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+/* Menšie veľkosti kariet (xs, s) */
+.fc.sz-xs::before,
+.fc.sz-s::before {
+  display: none;
+}
+
+.fc.sz-s .fc-left-crest,
+.fc.sz-xs .fc-left-crest {
+  display: none;
+}
+
+.fc.sz-s .fc-face.fc-sil {
+  top: 9%;
+  height: 52%;
+  width: 66%;
+}
+
+.fc.sz-s .fc-name {
+  top: 63%;
+  font-size: 1.52em;
+}
+
+.fc.sz-s .fc-side {
+  top: 77.5%;
+  gap: 0.65em;
+}
+
+/* =====================================================================
+   1. ZÁKLADNÉ EDÍCIE (Bronz, Striebro, Zlato)
+   ===================================================================== */
+.ed-bronze {
+  --c1: #c58858; --c2: #724220; --c3: #edc098;
+  --rim: #dca06d; --rim2: rgba(255, 230, 205, 0.35);
+  --tx: #261204; --sil: rgba(38, 18, 4, 0.42);
+}
+.ed-bronze-rare {
+  --c1: #d48c52; --c2: #5e3112; --c3: #ffd4ad;
+  --rim: #f0b17a; --rim2: rgba(255, 238, 215, 0.48);
+  --tx: #220e02; --sil: rgba(34, 14, 2, 0.45);
+  --tex: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, transparent 45%, rgba(0, 0, 0, 0.2) 100%);
+}
+.ed-silver {
+  --c1: #c7d0d8; --c2: #7e8994; --c3: #f2f6fa;
+  --rim: #e4ebf2; --rim2: rgba(255, 255, 255, 0.45);
+  --tx: #182026; --sil: rgba(24, 32, 38, 0.38);
+}
+.ed-silver-rare {
+  --c1: #dce4ec; --c2: #6e7b87; --c3: #ffffff;
+  --rim: #ffffff; --rim2: rgba(255, 255, 255, 0.58);
+  --tx: #10171d; --sil: rgba(16, 23, 29, 0.42);
+  --tex: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, transparent 45%, rgba(0, 0, 0, 0.16) 100%);
+}
+.ed-gold {
+  --c1: #e6c873; --c2: #b08b32; --c3: #fbf0c4;
+  --rim: #f7df8b; --rim2: rgba(255, 250, 220, 0.45);
+  --tx: #291b00; --sil: rgba(41, 27, 0, 0.38);
+}
+.ed-gold-rare {
+  --c1: #f5ca45; --c2: #9c6b08; --c3: #fff6bf;
+  --rim: #ffe98a; --rim2: rgba(255, 252, 225, 0.62);
+  --tx: #261800; --sil: rgba(38, 24, 0, 0.42);
+  --tex: radial-gradient(circle at 28% 12%, rgba(255, 255, 255, 0.45), transparent 52%),
+         linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 55%);
+}
+
+/* =====================================================================
+   2. ŠPECIÁLNE A LEGENDÁRNE EDÍCIE (podľa C.EDITIONS a schválených fotiek)
+   ===================================================================== */
+
+/* Ikona – krémovo-šampanské zlato so slnečnými lúčmi */
+.ed-icon {
+  --c1: #f5ebd0; --c2: #bfa25e; --c3: #ffffff;
+  --rim: #e8cf86; --rim2: rgba(184, 146, 64, 0.55);
+  --tx: #362506; --sil: rgba(54, 37, 6, 0.36);
+  --tex: repeating-radial-gradient(circle at 50% 105%, rgba(196, 169, 106, 0.22) 0 0.28em, transparent 0.28em 0.85em);
+}
+
+/* Hrdina – kráľovská fialová so zlatým ohraničením */
+.ed-hero {
+  --c1: #5c2db8; --c2: #16083b; --c3: #a678ff;
+  --rim: #f0cc65; --rim2: rgba(240, 204, 101, 0.48);
+  --tx: #fff1bd; --sil: rgba(255, 241, 189, 0.28);
+  --tex: linear-gradient(135deg, rgba(240, 204, 101, 0.16) 0 25%, transparent 25% 100%);
+}
+
+/* Tím týždňa – matná čierna so zlatým lemovaním */
+.ed-totw {
+  --c1: #23262b; --c2: #060709; --c3: #464c56;
+  --rim: #f3cf6b; --rim2: rgba(243, 207, 107, 0.55);
+  --tx: #f7d97e; --sil: rgba(247, 217, 126, 0.26);
+  --tex: repeating-linear-gradient(135deg, rgba(243, 207, 107, 0.12) 0 0.25em, transparent 0.25em 1em);
+}
+
+/* Hráč mesiaca – kráľovská modrá a azúrový lem */
+.ed-potm {
+  --c1: #257be0; --c2: #081e4f; --c3: #6ed0ff;
+  --rim: #5ce1ff; --rim2: rgba(92, 225, 255, 0.52);
+  --tx: #ffffff; --sil: rgba(255, 255, 255, 0.28);
+  --tex: radial-gradient(circle at 75% 28%, rgba(92, 225, 255, 0.28), transparent 55%);
+}
+
+/* Extra energia – elektrická fialová so žltými bleskami */
+.ed-ee {
+  --c1: #7c2ae8; --c2: #170445; --c3: #c77dff;
+  --rim: #ffe14d; --rim2: rgba(255, 225, 77, 0.55);
+  --tx: #ffffff; --sil: rgba(255, 235, 130, 0.28);
+  --tex: linear-gradient(125deg, transparent 42%, rgba(255, 225, 77, 0.35) 46%, transparent 50%);
+}
+
+/* Sledované hviezdy – ohnivá oranžovo-jantárová */
+.ed-otw {
+  --c1: #e85a1a; --c2: #4a0c00; --c3: #ffb35c;
+  --rim: #ff9e3d; --rim2: rgba(255, 179, 92, 0.52);
+  --tx: #ffffff; --sil: rgba(255, 255, 255, 0.28);
+  --tex: radial-gradient(circle at 75% 30%, rgba(255, 180, 60, 0.35), transparent 55%);
+}
+
+/* Hviezdny výkon – ľadovo modro-strieborná */
+.ed-sp {
+  --c1: #8ab0e6; --c2: #172d59; --c3: #eef6ff;
+  --rim: #d6e8ff; --rim2: rgba(255, 255, 255, 0.6);
+  --tx: #ffffff; --sil: rgba(15, 32, 68, 0.35);
+  --tex: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, transparent 50%, rgba(160, 210, 255, 0.25) 100%);
+}
+
+/* Budúce hviezdy – neónovo tyrkysová a purpurová */
+.ed-fs {
+  --c1: #10c7b5; --c2: #3a1275; --c3: #8afff0;
+  --rim: #4dfce8; --rim2: rgba(180, 110, 255, 0.55);
+  --tx: #ffffff; --sil: rgba(255, 255, 255, 0.28);
+  --tex: repeating-linear-gradient(90deg, rgba(77, 252, 232, 0.12) 0 0.2em, transparent 0.2em 0.8em);
+}
+
+/* Priekopníci – smaragdovo zelená so zlatým lemom */
+.ed-trb {
+  --c1: #196342; --c2: #061c12; --c3: #45b884;
+  --rim: #e8c766; --rim2: rgba(232, 199, 102, 0.5);
+  --tx: #f8e8b0; --sil: rgba(248, 232, 176, 0.26);
+  --tex: linear-gradient(125deg, transparent 35%, rgba(232, 199, 102, 0.22) 40%, transparent 45%);
+}
+
+/* Strašidelní – nočná fialová s limetkovo-zeleným leskom */
+.ed-hw {
+  --c1: #45136b; --c2: #0c0217; --c3: #7c2ae8;
+  --rim: #7dff59; --rim2: rgba(125, 255, 89, 0.52);
+  --tx: #d2ffa3; --sil: rgba(210, 255, 163, 0.25);
+  --tex: radial-gradient(circle at 75% 32%, rgba(125, 255, 89, 0.28), transparent 52%);
+}
+
+/* Búrka – búrková kobaltová modrá so zlatými bleskami */
+.ed-tb {
+  --c1: #1640a3; --c2: #040a24; --c3: #4f86ff;
+  --rim: #ffd447; --rim2: rgba(255, 212, 71, 0.55);
+  --tx: #ffffff; --sil: rgba(255, 225, 130, 0.28);
+  --tex: linear-gradient(120deg, transparent 44%, rgba(255, 212, 71, 0.35) 47%, transparent 50%);
+}
+
+/* Divoká karta – neónová magenta a kyanidová */
+.ed-wc {
+  --c1: #d9269a; --c2: #190840; --c3: #2ef2ff;
+  --rim: #38f6ff; --rim2: rgba(255, 65, 185, 0.6);
+  --tx: #ffffff; --sil: rgba(255, 255, 255, 0.28);
+  --tex: repeating-linear-gradient(0deg, rgba(46, 242, 255, 0.14) 0 0.15em, transparent 0.15em 0.7em);
+}
+
+/* Narodeniny – slávnostná ružovo-purpurová */
+.ed-fb {
+  --c1: #eb529c; --c2: #59168c; --c3: #ffc2e2;
+  --rim: #ff9ed2; --rim2: rgba(255, 215, 240, 0.55);
+  --tx: #ffffff; --sil: rgba(255, 255, 255, 0.28);
+  --tex: radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.3) 0 0.15em, transparent 0.2em),
+         radial-gradient(circle at 78% 28%, rgba(255, 220, 120, 0.35) 0 0.18em, transparent 0.24em);
+}
+
+/* Cesta k finále – hlboká námornícka modrá so strieborným rámom */
+.ed-rtf {
+  --c1: #163782; --c2: #040c26; --c3: #4c7be0;
+  --rim: #c7d6f7; --rim2: rgba(199, 214, 247, 0.5);
+  --tx: #ffffff; --sil: rgba(255, 255, 255, 0.28);
+}
+
+/* Letné hviezdy – letný západ slnka (zlato-oranžovo-karmínová) */
+.ed-ss {
+  --c1: #f57c36; --c2: #c92460; --c3: #ffe066;
+  --rim: #ffd15c; --rim2: rgba(255, 224, 102, 0.55);
+  --tx: #ffffff; --sil: rgba(255, 255, 255, 0.28);
+}
+
+/* Tím sezóny – kráľovská modrá so zlatými akcentmi */
+.ed-tots {
+  --c1: #2363e0; --c2: #071442; --c3: #f5d473;
+  --rim: #f5d473; --rim2: rgba(245, 212, 115, 0.58);
+  --tx: #ffffff; --sil: rgba(255, 230, 150, 0.28);
+}
+
+/* Tím roka – hlboká polnočná modrá so žiarivým zlatým rámom */
+.ed-toty {
+  --c1: #192b78; --c2: #03061a; --c3: #ffe28a;
+  --rim: #ffe28a; --rim2: rgba(255, 226, 138, 0.68);
+  --tx: #ffe8a6; --sil: rgba(255, 232, 166, 0.3);
+  --tex: linear-gradient(135deg, rgba(255, 226, 138, 0.22) 0 30%, transparent 30% 100%);
+}
+
+/* Sieň slávy FUT – platinovo-strieborný mramor a bridlica */
+.ed-hall {
+  --c1: #48505a; --c2: #171b20; --c3: #dce3eb;
+  --rim: #e4eaf0; --rim2: rgba(228, 234, 240, 0.55);
+  --tx: #ffffff; --sil: rgba(228, 234, 240, 0.28);
+  --tex: linear-gradient(135deg, transparent 34%, rgba(255, 255, 255, 0.22) 39%, rgba(255, 255, 255, 0.22) 44%, transparent 49%);
+}
+
+/* Evolúcia – neónový smaragdový a mätový lesk */
+.ed-evo {
+  --c1: #128a63; --c2: #041f18; --c3: #5effc8;
+  --rim: #4df5ba; --rim2: rgba(77, 245, 186, 0.62);
+  --tx: #e6fff6; --sil: rgba(160, 255, 220, 0.28);
+  --tex: linear-gradient(125deg, transparent 38%, rgba(94, 255, 200, 0.28) 44%, transparent 50%);
+}
+/* doladenie pri strednej karte (10 px) – štatistiky a ikony sa neprekrývajú */
+.fc.sz-m .fc-stats { top: 64%; }
+.fc.sz-m .fc-stats span { line-height: 0.98; }
+.fc.sz-m .fc-side { top: 89.6%; gap: 0.35em; }

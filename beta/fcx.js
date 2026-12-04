@@ -42,7 +42,7 @@ FX.persp = function (x, y) { const t = Math.min(1, Math.max(0, (y - 6) / 92)); c
     const bench = sq.bench.map((u, i) => {
       const c = u && S.card(u); const mv = UI.sel && UI.sel.t === 'bench' && UI.sel.i === i;
       return '<div class="fx-b' + (mv ? ' mv' : '') + (c ? ' ' + (c.special || c.legend ? 'sp' : c.tier) : ' em') + '" data-act="slotTap" data-drag="bench" data-t="bench" data-i="' + i + '" data-u="' + (u || '') + '">' +
-        (c ? '<span class="fx-bf">' + Faces.make(c).replace('class="fc-face fx"', 'class="fx-bfs"') + '</span><b>' + c.r + '</b><em>' + C.posSk(c.pos) + '</em><span class="fx-bn">' + U.esc(c.n) + '</span><div class="fx-bpop">' + UI.card(c, 's') + '</div>' : '<span class="fx-bplus">+</span>') + '</div>';
+        (c ? '<span class="fx-bf">' + Faces.make(c).replace(/class="fc-face fx[^"]*"/, 'class="fx-bfs"') + '</span><b>' + c.r + '</b><em>' + C.posSk(c.pos) + '</em><span class="fx-bn">' + U.esc(c.n) + '</span><div class="fx-bpop">' + UI.card(c, 's') + '</div>' : '<span class="fx-bplus">+</span>') + '</div>';
     }).join('');
     /* rozpis súhry */
     const cnt = k => { const m = {}; sc.cards.forEach((c, i) => { if (c && sc.chem.inPos[i] && !(k === 'club' && c.legend)) m[c[k]] = (m[c[k]] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
@@ -136,7 +136,7 @@ FX.ring = function (t, i) {
   });
   const sc = S.squadCards(sq);
   const ch = t === 'xi' ? sc.chem.per[i] : '–';
-  const html = '<div class="fx-ring-l"><div class="fx-av">' + Faces.make(c).replace('class="fc-face fx"', 'class="fx-avs"') + '</div><b>' + U.esc(c.fn || c.n) + '</b><small>' + U.esc((C.EDITIONS && c.ed && C.EDITIONS[c.ed] && C.EDITIONS[c.ed].n) || (c.special ? 'Špeciálna karta' : c.rare ? 'Vzácna' : 'Základná')) + ' · ' + U.esc(c.club) + '</small>' +
+  const html = '<div class="fx-ring-l"><div class="fx-av">' + Faces.make(c).replace(/class="fc-face fx[^"]*"/, 'class="fx-avs"') + '</div><b>' + U.esc(c.fn || c.n) + '</b><small>' + U.esc((C.EDITIONS && c.ed && C.EDITIONS[c.ed] && C.EDITIONS[c.ed].n) || (c.special ? 'Špeciálna karta' : c.rare ? 'Vzácna' : 'Základná')) + ' · ' + U.esc(c.club) + '</small>' +
     '<table><tr><td>Pozície</td><td>' + Cards.positions(c).map(C.posSk).join(' ') + '</td></tr><tr><td>Súhra</td><td>' + ch + '</td></tr><tr><td>Hodnota</td><td>' + U.fmt(Price.now(c)) + '</td></tr><tr><td>Obchod</td><td>' + (it.t ? 'Áno' : 'Nie') + '</td></tr></table>' +
     '<div class="fx-st6">' + FX.STATS.map((k, j) => '<span><b>' + c.f[j] + '</b>' + k + '</span>').join('') + '</div></div>' +
     '<div class="fx-ring"><div class="fx-hub"></div>' + btns + '<div class="fx-mid">' + UI.card(c, 's') + '</div>' + labs + '</div>';
@@ -178,7 +178,7 @@ FX.swap = function (t, i, keep) {
   L.sort(st.sort === 'v' ? (a, b) => Price.now(b.c) - Price.now(a.c) : (a, b) => b.c.r - a.c.r || Price.now(a.c) - Price.now(b.c));
   const per = Cons.on() ? 10 : 12; const pages = Math.max(1, Math.ceil(L.length / per)); st.page = Math.min(st.page, pages - 1);
   const show = L.slice(st.page * per, st.page * per + per); FX.swL = L;
-  const left = c ? '<div class="fx-av">' + Faces.make(c).replace('class="fc-face fx"', 'class="fx-avs"') + '</div><b>' + U.esc(c.n) + '</b><small>' + C.posSk(pos || c.pos) + ' · teraz v tíme</small>' + FX.STATS.map((k, j) => '<div class="fx-st"><b>' + c.f[j] + '</b><span>' + k + '</span></div>').join('')
+  const left = c ? '<div class="fx-av">' + Faces.make(c).replace(/class="fc-face fx[^"]*"/, 'class="fx-avs"') + '</div><b>' + U.esc(c.n) + '</b><small>' + C.posSk(pos || c.pos) + ' · teraz v tíme</small>' + FX.STATS.map((k, j) => '<div class="fx-st"><b>' + c.f[j] + '</b><span>' + k + '</span></div>').join('')
     : '<div class="fx-av empty">27</div><b>Prázdne miesto</b><small>' + (pos ? C.posSk(pos) : 'Lavička') + '</small>';
   const pad = typeof Pad !== 'undefined' && Pad.on;
   const html = '<div class="fx-sw-l">' + left + '</div>' +

@@ -55,6 +55,12 @@ const Intro = {
       ['🖱️', 'Myš', 'Zvýraznenie, ťahanie, kruhové menu'],
       ['⌨️', 'Klávesnica', 'Esc späť · Q/E záložky · 1–6 menu'],
       ['📐', 'Veľkosť', 'Nastavenia → Režim počítača']
+    ] },
+    '1.9.1': { t: 'NOVÉ KARTY', items: [
+      ['🛡️', 'Štít', 'Nový tvar s dvojitým rámom'],
+      ['🎨', 'Edície', 'Každá edícia vlastné farby a textúru'],
+      ['👤', 'Silueta', 'Čistý tieň hráča namiesto tváre'],
+      ['📊', 'Štatistiky', 'Prehľadne v dvoch stĺpcoch']
     ] }
   },
   el: null, timers: [], done: false
