@@ -1,0 +1,84 @@
+/* =====================================================================
+   Football 27 – SQUAD BUILDER SHOWDOWN (v1.9.2)
+   ===================================================================== */
+.sb-tile { border-color: #f3d27a66 !important; background: linear-gradient(110deg, rgba(124, 58, 237, .28), rgba(219, 39, 119, .18) 60%, rgba(8, 18, 28, .6)) !important; }
+.sb-tile .mt-ico { font-size: 22px; }
+.sb-admin { border-color: #f3d27a88 !important; background: linear-gradient(135deg, rgba(243, 210, 122, .22), rgba(8, 18, 28, .7)) !important; }
+.sb-admin .tile-ico { font-size: 22px; }
+
+.sb-lobby h4 { margin: 14px 0 6px; }
+.sb-hero { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; margin-bottom: 10px; background: linear-gradient(120deg, #4c1d95, #9d174d 55%, #0b1520); border: 1px solid #f3d27a55; }
+.sb-hero h2 { margin: 0 0 4px; font: 800 22px 'Barlow Condensed', sans-serif; letter-spacing: .03em; }
+.sb-hero p { margin: 0; font-size: 12.5px; color: #f1e7ff; }
+.sb-hero-w { font-size: 44px; animation: sbRot 6s linear infinite; }
+@keyframes sbRot { to { transform: rotate(360deg); } }
+.sb-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; margin-bottom: 6px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.sb-row > div:first-child { display: flex; flex-direction: column; min-width: 0; }
+.sb-row b { font-size: 13px; }
+
+.sb-wait-s { padding-top: 40px; }
+.sb-spin { font-size: 54px; animation: sbRot 2.4s linear infinite; display: inline-block; margin-bottom: 8px; }
+
+.sb-game { display: flex; flex-direction: column; gap: 8px; }
+.sb-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; background: linear-gradient(90deg, rgba(24, 216, 122, .12), rgba(8, 18, 28, .7), rgba(219, 39, 119, .12)); border: 1px solid var(--line); }
+.sb-pl { display: flex; flex-direction: column; } .sb-pl:not(.me) { text-align: right; align-items: flex-end; }
+.sb-pl b { font-size: 14px; } .sb-pl small, .sb-vs small { color: var(--mut); font-size: 10.5px; }
+.sb-vs { text-align: center; font-size: 20px; display: flex; flex-direction: column; }
+.sb-ok { color: #18d87a; font-style: normal; font-weight: 900; } .sb-wait { color: var(--mut); font-style: normal; }
+.sb-star { display: flex; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 12px; background: rgba(243, 210, 122, .08); border: 1px solid #f3d27a44; }
+.sb-star > div:not(.fc) { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.sb-star > .fc { flex: none; }
+.sb-star b { font-size: 14px; }
+.sb-hint { padding: 9px 12px; border-radius: 12px; background: rgba(62, 240, 180, .1); border: 1px solid rgba(62, 240, 180, .35); font-size: 13px; line-height: 1.35; }
+
+.sb-wheel { position: relative; width: min(240px, 62vw); margin: 4px auto 0; }
+.sb-ptr { position: absolute; left: 50%; top: -10px; transform: translateX(-50%); z-index: 2; color: #f3d27a; font-size: 22px; text-shadow: 0 2px 4px #000; }
+.sb-wsvg { width: 100%; display: block; filter: drop-shadow(0 6px 18px #000a); }
+.sb-wsvg.sb-go { animation: sbSpin 3.6s cubic-bezier(.12, .7, .18, 1) both; }
+@keyframes sbSpin { from { transform: rotate(0deg); } to { transform: rotate(var(--rot)); } }
+.sb-cond { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: linear-gradient(120deg, rgba(124, 58, 237, .25), rgba(8, 18, 28, .8)); border: 1px solid #c4b5fd66; opacity: 0; transform: scale(.92); transition: opacity .35s, transform .35s; }
+.sb-cond.show { opacity: 1; transform: none; }
+.sb-cond b { font: 800 18px 'Barlow Condensed', sans-serif; letter-spacing: .02em; }
+.sb-cond p { margin: 2px 0; font-size: 12.5px; color: #e9e3ff; }
+.sb-ci { font-size: 34px; flex: none; }
+
+.sb-slots { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 4px 0; }
+.sb-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; position: relative; }
+.sb-slot > span { font: 800 11px 'Barlow Condensed', sans-serif; padding: 1px 7px; border-radius: 6px; background: #0b1520; border: 1px solid var(--line); }
+.sb-slot > small { font-size: 10px; color: var(--mut); max-width: 90px; text-align: center; }
+.sb-slot.rv.hit > .fc { filter: grayscale(.8) brightness(.6); }
+.sb-slot.rv.hit::after { content: '✗'; position: absolute; top: 18%; left: 50%; transform: translateX(-50%); font-size: 40px; color: #ff4d6d; text-shadow: 0 2px 6px #000; }
+.sb-bz { position: absolute; right: -10px; bottom: 22px; z-index: 3; }
+.sb-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; max-height: 58vh; overflow-y: auto; }
+.sb-li { cursor: pointer; }
+.sb-qslots { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+.sb-qlist { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.sb-qa { display: flex; flex-direction: column; gap: 4px; }
+.sb-qr { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 12.5px; }
+.sb-qr.me { border-color: rgba(62, 240, 180, .35); }
+.sb-qr small { color: var(--mut); }
+.sb-qr b.yes { color: #18d87a; } .sb-qr b.no { color: #ff6b81; }
+.sb-msg { text-align: center; font: 800 18px 'Barlow Condensed', sans-serif; padding: 8px; border-radius: 12px; background: rgba(243, 210, 122, .1); border: 1px solid #f3d27a44; }
+.sb-teams { border-radius: 12px; background: var(--panel); border: 1px solid var(--line); padding: 6px 10px; }
+.sb-teams summary { cursor: pointer; font-weight: 700; font-size: 13px; }
+.sb-team small { color: var(--mut); }
+.sb-tk { display: flex; gap: 3px; flex-wrap: wrap; margin: 4px 0 8px; }
+.sb-leave { align-self: center; margin-top: 6px; }
+
+.sb-guide { text-align: center; }
+.sb-gi { font-size: 48px; line-height: 1.1; }
+.sb-guide h3 { margin: 6px 0; }
+.sb-guide p { font-size: 15px; line-height: 1.45; min-height: 90px; }
+.sb-dots { display: flex; gap: 5px; justify-content: center; margin: 8px 0 12px; }
+.sb-dots i { width: 7px; height: 7px; border-radius: 50%; background: #ffffff33; } .sb-dots i.on { background: var(--acc); }
+.sb-rule { margin: 8px 0; } .sb-rule p { margin: 2px 0 0; font-size: 13px; color: #cfd9e2; }
+
+/* zápas Showdownu: bez pauzy, striedania a vzdania (rovnaký zápas pre oboch) */
+#match.sbsd-m .mt-btns { display: none !important; }
+
+/* na šírku a PC: jeden stĺpec v strede, koleso vedľa podmienky */
+html.cons #view .screen > .pad.sb-lobby, html.cons #view .screen > .pad.sb-game { display: flex !important; flex-direction: column; gap: 8px; max-width: 880px; margin: 0 auto; }
+html.cons .sb-lobby .mode-tile { margin: 0; }
+html.cons .sb-wc { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px; align-items: center; }
+html.cons .sb-wc .sb-wheel { width: 100%; margin: 0; }
+html.cons .sb-guide p { min-height: 0; }
