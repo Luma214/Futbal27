@@ -5,6 +5,7 @@
    ===================================================================== */
 'use strict';
 C.CHANGELOG = {
+  '1.9.0': ['🖥️ Režim počítača: na PC hra vyzerá ako na konzole – celá obrazovka, veľké menu, Tím, výzvy, obchod aj zápas cez celú šírku', '🖱️ Ovládanie myšou: zvýraznenie pri prejdení, kliknutie na hráča otvorí kruhové menu, hráčov môžeš ťahať', '⌨️ Klávesnica: Esc späť a zavrieť okno, Q/E prepínanie záložiek, 1–6 priamo menu', '📐 Nastavenia → Režim počítača: Automaticky/Zapnutý/Vypnutý a veľkosť rozhrania', '📋 Dlhé zoznamy (súperi, odmeny, úrovne, album) v dvoch stĺpcoch', '⚽ Zápas na PC s veľkým ihriskom, otváranie balíčka so všetkými kartami vedľa seba'],
   '1.8.9': ['🪑 Náhradníci s tvárou, ratingom a pozíciou – pri výbere karta vyskočí', '👕 Viac miesta na ihrisku, karty sa neprekrývajú', '⭕ Kruhové menu prehľadnejšie – údaje vľavo, kruh vpravo', '🎮 Okná na šírku v strede, menšie a bez skákania zdola'],
   '1.8.8': ['🏟️ Nočný štadión v pozadí celej hry', '👕 Tím ako vo FC – ihrisko v perspektíve, rozpis súhry, štatistiky hráča, lavička dole', '⭕ Ťuk na hráča = kruhové menu: vymeniť, presunúť, detail, pozícia, predaj, listina, cena', '🔄 Výmena hráča s veľkými kartami a porovnaním +/−', '🙂 Každý hráč a hráčka má vlastnú postavičku', '🎮 Nové tlačidlá PlayStationu a čistejšie oznámenia v menu'],
   '1.8.7': ['🎁 Darčeky od admina – mince, FC Pointy, balíčky a hráči', '📬 Darček príde pri ďalšom otvorení hry, prevezmeš ho jedným ťuknutím', '🔒 Darček sa dá prevziať len raz'],
