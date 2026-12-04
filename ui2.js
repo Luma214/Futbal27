@@ -70,7 +70,7 @@ A.slotTap = function (d) {
       drag.el.classList.add('dragging');
     }
     e.preventDefault();
-    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+    drag.ghost.style.left = e.clientX / (window.PCZ || 1) + 'px'; drag.ghost.style.top = e.clientY / (window.PCZ || 1) + 'px';
     U.$$('.drop-hl').forEach(x => x.classList.remove('drop-hl'));
     const over = document.elementFromPoint(e.clientX, e.clientY);
     const tgt = over && over.closest('[data-drag]');

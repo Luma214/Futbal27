@@ -49,6 +49,12 @@ const Intro = {
       ['👕', 'Ihrisko', 'Viac miesta, karty sa neprekrývajú'],
       ['⭕', 'Kruhové menu', 'Údaje vľavo, kruh vpravo'],
       ['🎮', 'Okná', 'V strede, menšie, bez skákania']
+    ] },
+    '1.9.0': { t: 'HRA NA POČÍTAČI', items: [
+      ['🖥️', 'Celá obrazovka', 'Na PC vyzerá hra ako na konzole'],
+      ['🖱️', 'Myš', 'Zvýraznenie, ťahanie, kruhové menu'],
+      ['⌨️', 'Klávesnica', 'Esc späť · Q/E záložky · 1–6 menu'],
+      ['📐', 'Veľkosť', 'Nastavenia → Režim počítača']
     ] }
   },
   el: null, timers: [], done: false

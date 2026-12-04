@@ -3,7 +3,7 @@
 
 const C = {};
 
-C.VERSION = '1.8.9';
+C.VERSION = '1.9.0';
 C.MATCH_COIN_MULT = 1.25; /* v1.8: pomalší progres (predtým 1.6) */
 C.SAVE_VERSION = 1;
 C.PERIOD_MS = 24 * 60 * 60 * 1000;     // v1.8: promo „deň“ – každý deň nové karty, edícia podľa kalendára
